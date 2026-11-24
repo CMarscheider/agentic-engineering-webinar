@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic Engineering - Repo, OpenRouter &amp; Skills</title>
+<style>
+  :root{
+    --bg:        #000000;
+    --bg-2:      #0c181d;
+    --bg-3:      #13242b;
+    --text:      #ffffff;
+    --muted:     #9aa3a8;
+    --accent:    #FD5B4F;
+    --accent-2:  #2796BF;
+    --border:    #26343a;
+    --code-text: #d7e1e6;
+    --good:      #6ee7a8;
+    --bad:       #ff8a8a;
+    --maxw:      1060px;
+    --font: 'Figtree', system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    --mono: 'Roboto Mono', "Cascadia Code", Consolas, monospace;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; height:100%; }
+  body{
+    background:radial-gradient(1000px 680px at 80% 8%, rgba(39,150,191,.34), transparent 58%), radial-gradient(780px 640px at 8% 94%, rgba(30,117,148,.26), transparent 55%), radial-gradient(700px 520px at 50% 50%, rgba(33,120,150,.16), transparent 60%), linear-gradient(150deg, #103e4d 0%, #0c2f3b 55%, #0a2832 100%);
+    color:var(--text);
+    font-family:var(--font);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+    cursor:default;
+  }
+
+  #progress{
+    position:fixed; top:0; left:0; height:3px; width:0%;
+    background:linear-gradient(90deg, var(--accent-2), var(--accent));
+    z-index:50; transition:width .35s ease;
+  }
+  #counter{
+    position:fixed; right:22px; bottom:18px; z-index:50;
+    font:500 14px/1 var(--mono);
+    color:var(--muted); letter-spacing:.5px;
+    user-select:none; pointer-events:none;
+  }
+  #hint{
+    position:fixed; left:22px; bottom:18px; z-index:50;
+    font:400 12.5px/1.4 var(--font);
+    color:var(--muted); opacity:.75; user-select:none; pointer-events:none;
+    max-width:380px;
+  }
+  #hint kbd{
+    font:500 11px/1 var(--mono);
+    background:var(--bg-3); border:1px solid var(--border); border-bottom-width:2px;
+    border-radius:5px; padding:2px 6px; color:var(--text);
+  }
+
+  .slide{
+    position:fixed; inset:0;
+    display:flex; flex-direction:column; justify-content:center;
+    padding:6vh 7vw;
+    opacity:0; visibility:hidden;
+    transform:translateY(8px);
+    transition:opacity .35s ease, transform .35s ease, visibility .35s;
+    overflow-y:auto;
+  }
+  .slide.active{ opacity:1; visibility:visible; transform:none; }
+  .slide-inner{ width:100%; max-width:var(--maxw); margin:0 auto; }
+
+  .kicker{
+    display:inline-block;
+    font:600 13px/1 var(--mono);
+    letter-spacing:2px; text-transform:uppercase;
+    color:var(--accent);
+    margin-bottom:18px;
+  }
+
+  h1{ font-size:clamp(34px, 5.2vw, 64px); line-height:1.06; margin:0 0 18px; font-weight:700; letter-spacing:-.5px; }
+  h2{ font-size:clamp(28px, 4vw, 46px);  line-height:1.1;  margin:0 0 24px; font-weight:700; letter-spacing:-.3px; }
+  h2 .accent, h1 .accent{ color:var(--accent); }
+
+  .lead{ font-size:clamp(18px, 2.2vw, 24px); color:var(--muted); line-height:1.5; margin:0 0 8px; }
+  p{ font-size:clamp(17px, 1.8vw, 21px); line-height:1.6; margin:0 0 14px; }
+  ul, ol{ font-size:clamp(17px, 1.8vw, 21px); line-height:1.6; margin:0 0 14px; padding-left:1.3em; }
+  li{ margin:0 0 10px; }
+  li::marker{ color:var(--accent); }
+  strong{ color:#fff; }
+  em{ color:var(--accent); font-style:normal; }
+  a{ color:var(--accent); }
+
+  .cols{ display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .cols-3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px; }
+  @media (max-width:820px){ .cols, .cols-3{ grid-template-columns:1fr; } }
+
+  .card{
+    background:rgba(8,28,35,.42); border:1px solid rgba(39,150,191,.34);
+    border-radius:14px; padding:20px 22px;
+    box-shadow:0 14px 34px rgba(0,0,0,.30);
+  }
+  .card h3{ margin:0 0 10px; font-size:clamp(18px,2vw,22px); }
+  .card.accent{ border-color:var(--accent); box-shadow:0 14px 34px rgba(0,0,0,.30), inset 0 0 0 1px rgba(253,91,79,.25); }
+  .card.good{ border-color:var(--good); }
+  .card.bad{  border-color:var(--bad); }
+
+  .tag{
+    display:inline-block; font:700 12px/1 var(--mono); letter-spacing:1.5px;
+    padding:5px 10px; border-radius:6px; margin:0 0 12px;
+  }
+  .tag.good{ color:#0c1f15; background:var(--good); }
+  .tag.bad{  color:#2a0d0d; background:var(--bad); }
+
+  code{
+    font-family:var(--mono); font-size:.92em;
+    background:var(--bg-3); color:var(--code-text);
+    border:1px solid var(--border); border-radius:6px;
+    padding:.12em .4em;
+  }
+
+  .code{
+    position:relative; margin:16px 0;
+    background:var(--bg-2); border:1px solid var(--border);
+    border-radius:12px; overflow:hidden;
+    box-shadow:0 16px 38px rgba(0,0,0,.34);
+  }
+  .code-lang{
+    display:block;
+    font:600 11px/1 var(--mono); letter-spacing:1.5px; text-transform:uppercase;
+    color:var(--muted);
+    padding:10px 16px; border-bottom:1px solid var(--border);
+    background:var(--bg-3);
+  }
+  .code pre{
+    margin:0; padding:16px 18px; overflow-x:auto;
+    font-family:var(--mono); font-size:clamp(13px, 1.35vw, 16px); line-height:1.6;
+    color:var(--code-text);
+  }
+  .code pre .c{ color:var(--muted); }
+  .code pre .good{ color:var(--good); }
+  .code pre .bad{ color:var(--bad); }
+  .code pre .hl{ color:var(--accent); }
+
+  .callout{
+    border-left:3px solid var(--accent);
+    background:var(--bg-2);
+    padding:16px 20px; border-radius:0 10px 10px 0; margin-top:18px;
+    box-shadow:0 14px 34px rgba(0,0,0,.28);
+  }
+  .callout p{ margin:0; }
+
+  .flow{ display:flex; align-items:stretch; gap:12px; flex-wrap:wrap; margin-top:6px; }
+  .flow .step{
+    flex:1 1 0; min-width:150px;
+    background:rgba(8,28,35,.42); border:1px solid rgba(39,150,191,.34); border-radius:14px;
+    padding:18px 18px;
+    box-shadow:0 14px 34px rgba(0,0,0,.30);
+  }
+  .flow .step.accent{ border-color:var(--accent-2); }
+  .flow .step h3{ margin:0 0 8px; font-size:clamp(16px,1.7vw,20px); color:var(--accent); }
+  .flow .step p{ margin:0; font-size:clamp(13px,1.3vw,15px); color:var(--muted); line-height:1.45; }
+  .flow .arrow{ align-self:center; color:var(--muted); font:700 22px/1 var(--mono); }
+  @media (max-width:820px){ .flow .arrow{ transform:rotate(90deg); } }
+
+  .pill{
+    display:inline-block; font:600 12px/1 var(--mono); letter-spacing:.5px;
+    color:var(--accent); background:rgba(253,91,79,.1);
+    border:1px solid var(--accent-2); border-radius:999px;
+    padding:6px 12px; margin:0 6px 8px 0;
+  }
+
+  .center{ text-align:center; }
+  .muted{ color:var(--muted); }
+  .small{ font-size:clamp(14px,1.4vw,16px); }
+
+  .tree{
+    font-family:var(--mono); font-size:clamp(12.5px,1.3vw,15px); line-height:1.7;
+    color:var(--code-text); margin:0; white-space:pre;
+  }
+  .tree .dir{ color:var(--accent-2); }
+  .tree .c{ color:var(--muted); }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div id="counter">1 / 14</div>
+<div id="hint">
+  <kbd>Klick</kbd>/<kbd>&rarr;</kbd> vor &middot; <kbd>Rechtsklick</kbd>/<kbd>&larr;</kbd> zur&uuml;ck &middot; <kbd>F</kbd> Vollbild
+</div>
+
+<!-- =================================================================== -->
+<!--  FOLIEN – jede <section class="slide"> ist eine Folie.              -->
+<!-- =================================================================== -->
+
+<!-- 1) TITEL -->
+<section class="slide active">
+  <div class="slide-inner center">
+    <span class="kicker">KI-Workshop</span>
+    <h1><span class="accent">Agentic Engineering</span><br>Repo, OpenRouter &amp; Skills</h1>
+    <p class="lead">Ein vorbereitetes Repo, kostenlose KI &uuml;ber OpenRouter &mdash;<br>und ein Agent, der mit Skills selbst recherchiert, plant, baut und pr&uuml;ft.</p>
+  </div>
+</section>
+
+<!-- 2) ABLAUF -->
+<section class="slide">
+  <div class="slide-inner">
+    <span class="kicker">Ablauf</span>
+    <h2>Was heute passiert</h2>
+    <div class="flow">
+      <div class="step">
+        <h3>1 &middot; Setup</h3>
+        <p>OpenRouter-Key erstellen &amp; in Claude Code eintragen &mdash; dann kostenlos loslegen.</p>
+      </div>
+      <div class="arrow">&rarr;</div>
+      <div class="step">
+        <h3>2 &middot; Verstehen</h3>
+        <p>Wie das Repo aufgebaut ist und was Agentic Engineering ausmacht.</p>
+      </div>
+      <div class="arrow">&rarr;</div>
+      <div class="step accent">
+        <h3>3 &middot; Bauen</h3>
+        <p>Mit Skills ein vorgegebenes Projekt aus einer Spec umsetzen.</p>
+      </div>
+    </div>
+    <div class="callout">
+      <p class="small">Basics (Terminal, HTML/CSS/JS) setzen wir voraus &mdash; der Fokus liegt klar auf <em>Agentic Engineering</em>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3) DAS REPO -->
+<section class="slide">
+  <div class="slide-inner">
+    <span class="kicker">Dein Startpunkt</span>
+    <h2>Das Repo <span class="accent">.agenticWorkshop</span></h2>
+    <p class="lead">Alles ist schon drin &mdash; du musst nichts einrichten.</p>
+    <div class="code">
+      <span class="code-lang">Struktur</span>
+<pre class="tree"><span class="dir">.agenticWorkshop/</span>
+├── CLAUDE.md / AGENTS.md   <span class="c"># Projektregeln (Claude Code / Codex)</span>
+├── <span class="dir">.claude/</span> &middot; <span class="dir">.agents/</span>      <span class="c"># Settings + kuratierte Skills</span>
+├── <span class="dir">projektbeschreibung/</span>     <span class="c"># fertige Projekt-Spec + README</span>
+└── <span class="dir">specs/</span>                  <span class="c"># entsteht beim Arbeiten (roadmap, progress, tests)</span></pre>
+    </div>
+    <p class="small muted">Der Agent liest <code>CLAUDE.md</code>/<code>AGENTS.md</code> automatisch &mdash; das sind die Leitplanken, die &uuml;ber generischen Best Practices stehen.</p>
+  </div>
+</section>
+
+<!-- 4) SO ARBEITEST DU MIT DEM REPO -->
+<section class="slide">
+  <div class="slide-inner">
+    <span class="kicker">So arbeitest du damit</span>
+    <h2>Repo &rarr; Terminal &rarr; <span class="accent">loslegen</span></h2>
+    <ol>
+      <li>Repo-Ordner im <strong>Terminal</strong> &ouml;ffnen (oder im Editor das integrierte Terminal nutzen).</li>
+      <li><code>claude</code> eingeben &mdash; der Agent startet und kennt durch <code>CLAUDE.md</code> schon die Projektregeln.</li>
+      <li>Einen <strong>Skill</strong> aufrufen (z.&nbsp;B. <code>/research</code>, <code>/plan</code>) und die <strong>Projekt-Spec</strong> aus <code>projektbeschreibung/</code> umsetzen lassen.</li>
+    </ol>
+    <div class="callout">
+      <p class="small">Davor einmalig: den <em>OpenRouter-Key</em> eintragen &mdash; das machen wir in den n&auml;chsten zwei Folien.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5) OPENROUTER 1 -->
+<section class="slide">
+  <div class="slide-inner">
+    <span class="kicker">Setup &middot; Schritt 1</span>
+    <h2>OpenRouter-Key <span class="accent">erstellen</span></h2>
+    <p class="lead">OpenRouter ist eine Sammel-Schnittstelle zu vielen KI-Modellen &mdash; ideal, um im Workshop kostenlos zu arbeiten.</p>
+    <ol>
+      <li>Auf <a href="https://openrouter.ai">openrouter.ai</a> ein Konto anlegen.</li>
+      <li>Oben rechts &rarr; <strong>Keys</strong> &rarr; <strong>Create Key</strong>.</li>
+      <li>Den Key kopieren &mdash; er beginnt mit <code>sk-or-v1-&hellip;</code></li>
+    </ol>
+    <div class="callout">
+      <p class="small">Den Key <em>jetzt</em> kopieren: Er wird nur einmal angezeigt. Niemals in Code oder Git committen &mdash; nur in die Settings (n&auml;chste Folie).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6) OPENROUTER 2 -->
+<section class="slide">
+  <div class="slide-inner">
+    <span class="kicker">Setup &middot; Schritt 2</span>
+    <h2>Key in Claude Code <span class="accent">eintragen</span></h2>
+    <p class="small muted" style="margin-top:-8px;">In <code>.claude/settings.local.json</code> (nur lokal, nicht im Git) einen <code>env</code>-Block hinzuf&uuml;gen:</p>
+    <div class="code">
+      <span class="code-lang">.claude/settings.local.json</span>
+<pre>{
+  <span class="hl">"env"</span>: {
+    <span class="hl">"ANTHROPIC_BASE_URL"</span>: <span class="good">"https://openrouter.ai/api/v1"</span>,
+    <span class="hl">"ANTHROPIC_AUTH_TOKEN"</span>: <span class="good">"sk-or-v1-DEIN-KEY"</span>
+  }
+}</pre>
+    </div>
+    <p class="small muted">Der Key kommt an die Stelle des <em>Anthropic-API-Tokens</em> (<code>ANTHROPIC_AUTH_TOKEN</code>). Danach einfach <code>claude</code> im Terminal starten &mdash; und kostenlos mit der KI arbeiten.</p>
+  </div>
+</section>
+
+<!-- 7) WAS IST AGENTIC ENGINEERING -->
+<section class="slide">
+  <div class="slide-inner">
+    <span class="kicker">Kernidee</span>
+    <h2>Was ist <span class="accent">Agentic Engineering</span>?</h2>
+    <p class="lead">Du baust das <em>System</em>, nicht den Einzelprompt.</p>
+    <div class="cols">
+      <div class="card">
+        <h3>Die Frage fr&uuml;her</h3>
+        <p class="small muted">&bdquo;Wie formuliere ich <strong>diese eine Aufgabe</strong> gut?&ldquo; &mdash; und ich pr&uuml;fe jeden Schritt selbst.</p>
+      </div>
+      <div class="card accent">
+        <h3>Die Frage jetzt</h3>
+        <p class="small muted">&bdquo;Wie baue ich die <strong>Umgebung</strong>, damit der Agent die Aufgabe weitgehend allein korrekt erledigt <em>und sich selbst pr&uuml;ft</em>?&ldquo;</p>
+      </div>
+    </div>
+    <div class="callout">
+      <p class="small">Leitplanken statt Einzelanweisungen &middot; Loops statt Einzelschritte &middot; Orchestrierung statt Solo-Agent.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8) VERSCHIEDENE MÖGLICHKEITEN -->
+<section class="slide">
+  <div class="slide-inner">
+    <span class="kicker">Es gibt nicht den einen Weg</span>
+    <h2>Viele Wege &mdash; <span class="accent">heute dieser</span></h2>
+    <p class="lead">Agentisch arbeiten kann man ganz unterschiedlich. Heute kombinieren wir zwei Bausteine:</p>
+    <div class="cols">
+      <div class="card accent">
+        <h3>Kuratierte Skills</h3>
+        <p class="small muted">Wiederverwendbare Arbeitsabl&auml;ufe (recherchieren, planen, implementieren, pr&uuml;fen), die du gezielt aufrufst.</p>
+      </div>
+      <div class="card accent">
+        <h3>Vordefinierte Projekte</h3>
+        <p class="small muted">Fertige <strong>Specs</strong> beschreiben, <em>was</em> gebaut werden soll &mdash; der Agent setzt sie mit den Skills um.</p>
+      </div>
+    </div>
+    <p class="small muted" style="margin-top:16px;">Andere Ansätze (reines Prompten, volle Autonomie, Multi-Agent-Orchestrierung) gibt es auch &mdash; wir fahren heute den gut steuerbaren Mittelweg.</p>
+  </div>
+</section>
+
+<!-- 9) WICHTIG FÜRS AGENTIC ENGINEERING -->
+<section class="slide">
+  <div class="slide-inner">
+    <span class="kicker">Worauf es ankommt</span>
+    <h2>Vier Dinge im Blick behalten</h2>
+    <div class="cols">
+      <div class="card">
+        <h3>Kontext kuratieren</h3>
+        <p class="small muted">Nur das Nötige im Fenster: <code>/clear</code> zwischen Themen, gezielt Dateien einbinden. Weniger, aber relevanter Kontext = bessere Ergebnisse.</p>
+      </div>
+      <div class="card">
+        <h3>Guardrails setzen</h3>
+        <p class="small muted"><code>CLAUDE.md</code>, <code>settings.json</code> &amp; Freigaben sind die Leitplanken. Dein Review ist die letzte.</p>
+      </div>
+      <div class="card">
+        <h3>In Loops denken</h3>
+        <p class="small muted">Nicht Einzelschritt, sondern Schleife: bauen &rarr; ausf&uuml;hren &rarr; beobachten &rarr; selbst korrigieren.</p>
+      </div>
+      <div class="card">
+        <h3>Ergebnis pr&uuml;fen</h3>
+        <p class="small muted">Du prüfst das <em>Ergebnis</em>, nicht jeden Tastendruck. Vertrauen durch Verifikation, nicht durch Blindflug.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10) DIE SKILLS -->
+<section class="slide">
+  <div class="slide-inner">
+    <span class="kicker">Werkzeuge, die der Agent selbst zieht</span>
+    <h2>Die kuratierten <span class="accent">Skills</span></h2>
+    <p class="small muted" style="margin-top:-10px;">Du tippst sie nicht einzeln ab &mdash; der Hauptagent ruft sie je nach Aufgabe <em>selbst</em> auf.</p>
+    <div class="cols-3">
+      <div class="card">
+        <h3>research</h3>
+        <p class="small muted">Vorweg Fakten, Beispiele &amp; Optionen sammeln &mdash; fundiert statt geraten.</p>
+      </div>
+      <div class="card">
+        <h3>plan</h3>
+        <p class="small muted">Idee &rarr; knappe Roadmap in kleinen, pr&uuml;fbaren Epics.</p>
+      </div>
+      <div class="card">
+        <h3>grill-me</h3>
+        <p class="small muted">Der Agent l&ouml;chert <em>dich</em> mit Fragen &amp; deckt L&uuml;cken in der Spec auf, bevor Code entsteht.</p>
+      </div>
+      <div class="card">
+        <h3>implement-spec</h3>
+        <p class="small muted">Setzt ein Epic end-to-end um &mdash; committet laufend.</p>
+      </div>
+      <div class="card">
+        <h3>code-review</h3>
+        <p class="small muted">Pr&uuml;ft den Diff auf Bugs &amp; unn&ouml;tige Komplexit&auml;t.</p>
+      </div>
+      <div class="card">
+        <h3>design &middot; codebase-design</h3>
+        <p class="small muted">UI/UX bzw. Architektur durchdenken, bevor gebaut wird.</p>
+      </div>
+    </div>
+    <p class="small muted" style="margin-top:14px;">Weitere im Baukasten: <span class="pill">verify</span><span class="pill">write-tests</span><span class="pill">debug / root-cause</span><span class="pill">simplify</span><span class="pill">security-review</span></p>
+  </div>
+</section>
+
+<!-- 11) SO LÄUFT'S AUTONOM -->
+<section class="slide">
+  <div class="slide-inner">
+    <span class="kicker">Dein Autonomie-Modell</span>
+    <h2>Spec rein &mdash; <span class="accent">Agent baut, du reviewst</span></h2>
+    <div class="flow">
+      <div class="step"><h3>1 &middot; Spec geben</h3><p>Du reichst die Projekt-Spec ein. Das ist dein Haupt-Input.</p></div>
+      <div class="arrow">&rarr;</div>
+      <div class="step"><h3>2 &middot; grillen</h3><p>Einmal interaktiv: der Agent kl&auml;rt offene Fragen &amp; h&auml;rtet die Spec.</p></div>
+      <div class="arrow">&rarr;</div>
+      <div class="step accent"><h3>3 &middot; autonom bauen</h3><p>Pro Epic plant, baut, testet &amp; fixt der Agent selbst &mdash; mit seinen Skills.</p></div>
+      <div class="arrow">&rarr;</div>
+      <div class="step"><h3>4 &middot; du reviewst</h3><p>An jeder <em>Epic-Grenze</em> h&auml;lt er an. Du pr&uuml;fst das Ergebnis, dann n&auml;chstes Epic.</p></div>
+    </div>
+    <div class="callout">
+      <p class="small">Interaktiv nur <em>vorne</em> (grillen) und an den <em>Epic-Grenzen</em> (review). Dazwischen l&auml;uft der Agent allein. Nach jedem Epic <code>/clear</code> &mdash; frischer Kontext liefert bessere Ergebnisse.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12) DEIN PROJEKT -->
+<section class="slide">
+  <div class="slide-inner">
+    <span class="kicker">Dein Projekt heute</span>
+    <h2>&#127876; Adventskalender-Quiz</h2>
+    <p class="lead">24 unterschiedlich gro&szlig;e T&uuml;rchen (24 am gr&ouml;&szlig;ten). Hinter jedem eine weihnachtliche Aufgabe &mdash; erst gel&ouml;st, dann &ouml;ffnet das n&auml;chste. Kleine Belohnungen unterwegs, gro&szlig;es Finale am 24.</p>
+    <div class="cols-3">
+      <div class="card">
+        <h3>Aufgaben-Mix</h3>
+        <p class="small muted">Multiple-Choice &amp; Texteingabe plus Geschicklichkeits-Minigames (Stretch: Kugeln „abschie&szlig;en").</p>
+      </div>
+      <div class="card">
+        <h3>Datums-Logik</h3>
+        <p class="small muted">Dev-Toggle: heute alles nacheinander testen &mdash; sp&auml;ter nur das T&uuml;rchen des Tages, Verpasstes nachholbar.</p>
+      </div>
+      <div class="card accent">
+        <h3>Optional: Accounts</h3>
+        <p class="small muted">Mit json-server leichte Profile &mdash; die ganze Familie spielt unabh&auml;ngig.</p>
+      </div>
+    </div>
+    <p class="small muted" style="margin-top:14px;"><strong>Dein Job:</strong> nicht tippen &mdash; die Spec (<code>projektbeschreibung/</code>) vom Agenten umsetzen &amp; je Epic verifizieren lassen. Stack nach Level: HTML/CSS/JS + <code>json-server</code>, Vite+TS, Angular oder Django.</p>
+  </div>
+</section>
+
+<!-- 13) NÜTZLICHE BEFEHLE -->
+<section class="slide">
+  <div class="slide-inner">
+    <span class="kicker">Gut zu wissen</span>
+    <h2>N&uuml;tzliche Befehle &amp; Tipps</h2>
+    <div class="cols">
+      <div class="card">
+        <h3>Steuern</h3>
+        <ul class="small" style="margin:0;">
+          <li><code>/clear</code> &mdash; Kontext leeren (neues Thema = frischer Start)</li>
+          <li><code>/model</code> &mdash; Modell wechseln</li>
+          <li><code>/context</code> &mdash; wie voll ist das Kontextfenster</li>
+          <li><code>/skills</code> &mdash; verf&uuml;gbare Skills zeigen</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Tastatur</h3>
+        <ul class="small" style="margin:0;">
+          <li><strong>Shift + Tab</strong> &mdash; Modus: normal &harr; auto-accept &harr; plan</li>
+          <li><strong>Esc</strong> &mdash; Agent stoppen</li>
+          <li><code>@datei</code> &mdash; Datei gezielt einbinden</li>
+          <li><code>!befehl</code> &mdash; Shell-Befehl direkt ausf&uuml;hren</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout">
+      <p class="small">Fasse den Agenten nicht mit zu vielen Themen gleichzeitig an &mdash; ein Thema, sauberer Kontext, dann <code>/clear</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14) LOS GEHT'S -->
+<section class="slide">
+  <div class="slide-inner center">
+    <span class="kicker">Jetzt du</span>
+    <h1>Los geht&rsquo;s &#128640;</h1>
+    <p class="lead">Key eintragen &rarr; <code>claude</code> starten &rarr; Skill w&auml;hlen &rarr; die Spec umsetzen lassen.</p>
+    <div style="margin-top:10px;">
+      <span class="pill">/research</span>
+      <span class="pill">/plan</span>
+      <span class="pill">/grill-me</span>
+      <span class="pill">/implement-spec</span>
+      <span class="pill">/code-review</span>
+      <span class="pill">/verify</span>
+    </div>
+  </div>
+</section>
+
+
+<script>
+(function(){
+  "use strict";
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var current = slides.findIndex(function(s){ return s.classList.contains("active"); });
+  if (current < 0) current = 0;
+
+  var progress = document.getElementById("progress");
+  var counter  = document.getElementById("counter");
+  var hint     = document.getElementById("hint");
+
+  function render(){
+    slides.forEach(function(s, i){ s.classList.toggle("active", i === current); });
+    progress.style.width = (slides.length > 1 ? (current / (slides.length - 1)) * 100 : 100) + "%";
+    counter.textContent = (current + 1) + " / " + slides.length;
+    hint.style.display = (current === 0 ? "block" : "none");
+    if (slides[current]) slides[current].scrollTop = 0;
+  }
+
+  function go(delta){
+    var next = current + delta;
+    if (next < 0) next = 0;
+    if (next > slides.length - 1) next = slides.length - 1;
+    if (next !== current){ current = next; render(); }
+  }
+  function goTo(index){
+    var i = Math.max(0, Math.min(slides.length - 1, index));
+    if (i !== current){ current = i; render(); }
+  }
+
+  function clickIsInteractive(e){
+    var t = e.target;
+    if (window.getSelection && String(window.getSelection()).length > 0) return true;
+    while (t && t !== document.body){
+      var tag = (t.tagName || "").toLowerCase();
+      if (tag === "a" || tag === "button" || tag === "input" || tag === "textarea") return true;
+      t = t.parentNode;
+    }
+    return false;
+  }
+
+  document.addEventListener("click", function(e){
+    if (e.button !== 0) return;
+    if (clickIsInteractive(e)) return;
+    go(+1);
+  });
+
+  document.addEventListener("contextmenu", function(e){
+    e.preventDefault();
+    go(-1);
+  });
+
+  document.addEventListener("keydown", function(e){
+    switch(e.key){
+      case "ArrowRight": case "ArrowDown": case "PageDown": case " ": case "Spacebar":
+        e.preventDefault(); go(+1); break;
+      case "ArrowLeft": case "ArrowUp": case "PageUp":
+        e.preventDefault(); go(-1); break;
+      case "Home":
+        e.preventDefault(); goTo(0); break;
+      case "End":
+        e.preventDefault(); goTo(slides.length - 1); break;
+      case "f": case "F":
+        e.preventDefault();
+        if (!document.fullscreenElement){ document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+        else { document.exitFullscreen && document.exitFullscreen(); }
+        break;
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
