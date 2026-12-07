@@ -12,7 +12,7 @@ Das Repo liefert alles, was du für den Workshop brauchst:
 
 1. **Zwei vorbereitete Projekt-Specs** (`projektbeschreibung/`) mit vollständigem Epic-Zuschnitt.
 2. **Ein Skill** (`.claude/skills/grilling/`) – die Arbeitsbasis für die harte Prüfung der Specs.
-3. **OpenRouter-Konfiguration** (`.claude/settings.json`) für kostenloses KI-Testing.
+3. **OpenRouter-Konfiguration** (`.claude/settings.json`) für kostenloses KI-Testing – **plus** deine persönliche `.claude/settings.local.json` (per `.gitignore` ignoriert, siehe unten).
 4. **Ein Backend-Platzhalter** (`backend/db.json`) für `json-server`.
 
 Die Slides dazu: [`projektbeschreibung/agentic_workshop_slides.html`](projektbeschreibung/agentic_workshop_slides.html)
@@ -39,6 +39,7 @@ Spec in den Agenten → Grillen (interaktiv) → autonom bauen lassen → Epic-R
     }
   }
   ```
+- **Tipp:** Persönliche Zugänge (z. B. deinen eigenen OpenRouter-Key) gehören in deine **selbst angelegte** `.claude/settings.local.json` – sie wird per `.gitignore` ignoriert und nicht ins Repo committed (siehe Abschnitt „Lokale Settings").
 - In Claude Code starten (`claude`) – der Agent kennt danach das Modell via OpenRouter.
 
 ### Phase 2 – Spec härten (`/grill-me`)
@@ -69,6 +70,7 @@ Spec in den Agenten → Grillen (interaktiv) → autonom bauen lassen → Epic-R
 .agenticWorkshop/          # Repo-Root
 ├── .claude/
 │   ├── settings.json       # OpenRouter-Env (Key = Platzhalter)
+│   ├── settings.local.json  # ⚠️ Selbst anlegen! (wird ignoriert – siehe Abschnitt „Lokale Settings")
 │   └── skills/
 │       └── grilling/
 │           └── SKILL.md    # Grill-Me: harte Speck-Interviews
@@ -85,6 +87,21 @@ Spec in den Agenten → Grillen (interaktiv) → autonom bauen lassen → Epic-R
 ```
 
 > Hinweis: Der Agent liest `.claude/settings.json` automatisch – hier sind die **Leitplanken und Zugänge** hinterlegt.
+
+---
+
+## ⚙️ Lokale Settings (`.claude/settings.local.json`)
+
+> **Wichtig:** Die Datei `.claude/settings.local.json` wird **standardmäßig per `.gitignore` ignoriert** – sie liegt **nicht** im Repository.  
+> Du musst sie **selbst anlegen**, um deine persönlichen Keys/Umgebungsvariablen (z. B. OpenRouter-Token) zu hinterlegen, ohne sie ins Git zu committen.
+
+**So gehst du vor:**
+
+- 1. Im Repo ".claude/" die Datei anlegen
+
+- Ersetze `sk-or-v1-DEIN-PERSÖNLICHER-KEY` durch deinen **eigenen OpenRouter-Key**.
+- Die Datei wird **nicht** versioniert – dein Key bleibt lokal.
+- Beim Start von `claude` wird sie automatisch mit geladen (sie überschreibt `.claude/settings.json`).
 
 ---
 
@@ -109,6 +126,20 @@ claude
 2. Offene Fragen der Grill-Runde beantworten.
 3. Nach abgeschlossenem Grill: „Baue das Projekt jetzt Epic für Epic autonom."
 4. Nach jedem fertigen Epic Review durchführen und ggf. Rückfragen stellen.
+
+---
+
+## 🎛️ Effort-Level niedrig halten (wichtig für den Workshop)
+
+Da der Zugriff auf starke KI-Modelle im Workshop begrenzt ist, setze den **Effort-Level auf „low"**, bevor du mit dem autonomen Bauen beginnst:
+
+```
+/effort low
+```
+
+Das spart Token und Rechenleistung – für den Workshop ist das völlig ausreichend und sichert dir den Zugang.
+
+> **Faustregel:** Normalerweise plant man mit dem stärksten Modell und baut mit einem normalen Modell. Hier im Workshop bleibt alles auf „low", damit das Kontingent reicht.
 
 ---
 
