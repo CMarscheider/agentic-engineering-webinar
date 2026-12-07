@@ -31,13 +31,13 @@ Fakten finden ist **deine** Aufgabe, nie die des Nutzers. Wenn eine Frontier-Fra
 
 Die Session ist beendet, wenn die Frontier leer ist: jeder Zweig des Design-Baums wurde besucht, nichts blieb stillschweigend angenommen. Handle nicht darauf, bis der Nutzer bestätigt hat, dass ein gemeinsames Verständnis erreicht wurde.
 
-## Spezifikation als gemeinsames Protokoll (specs/)
+## Spezifikation als gemeinsames Protokoll (project-<name>/specs/)
 
 Für diesen Workshop wird jede Grill-Runde als gemeinsame Entscheidungsdokumentation im Repository festgehalten, damit später nachvollziehbar ist, **warum** sich das Projekt so entwickelt hat. Das ist fester Bestandteil des Skills — nicht optional.
 
 ### Konvention
 
-- Alle Specs liegen im Ordner `specs/` am Repository-Root.
+- Wird ein **Plan** aus `projektbeschreibung/` gehärtet (erste Grill-Runde dieses Projekts), zuerst den Projektordner **`project-<name>/`** am Repository-Root anlegen (Name aus dem Plan ableiten, kurz & kebab-case — siehe `CLAUDE.md` → Projektordner). Alle Specs liegen danach in `project-<name>/specs/`.
 - Dateinamen: `spec1.md`, `spec2.md`, `spec3.md`, ... (steigende Nummern, niemals überschreiben, niemals löschen).
 - Nach jeder abgeschlossenen Runde (Fragen gestellt + Antworten erhalten) wird die entsprechende `specN.md` geschrieben bzw. ergänzt.
 
@@ -45,8 +45,8 @@ Für diesen Workshop wird jede Grill-Runde als gemeinsame Entscheidungsdokumenta
 
 Jede Spec-Datei enthält mindestens diese Abschnitte:
 
-1. **Meta** – Nummer, Erstellt (Datum), Status (z. B. „Fragen gestellt", „Antworten eingearbeitet", „Abgeschlossen"), Quelle (Referenz-Spec).
-2. **Ausgangslage** – Kurze Beschreibung, auf welcher Basis-Spec die Runde aufbaut.
+1. **Meta** – Nummer, Erstellt (Datum), Status (z. B. „Fragen gestellt", „Antworten eingearbeitet", „Abgeschlossen"), Quelle (Referenz: der Plan aus `projektbeschreibung/` bei Runde 1, sonst die vorige `specN.md`).
+2. **Ausgangslage** – Kurze Beschreibung, worauf die Runde aufbaut (bei Runde 1: der rohe Plan; danach: die vorige Spec-Runde).
 3. **Design-Tree dieser Runde** – Die gestellten Fragen Q1..Qn, jeweils mit:
    - Frage
    - Empfohlene Antwort des Agents
@@ -55,4 +55,4 @@ Jede Spec-Datei enthält mindestens diese Abschnitte:
 5. **Frontier / Nächste Runde** – Welche Entscheidungen hängen von den Antworten ab? Welche Fragen kommen als Nächstes?
 6. **Änderungsprotokoll** – Liste aller Specs mit Nummer, Inhalt und Status.
 
-Der Agent schickt eine Runde raus (Fragen + Empfehlungen), wartet auf die Antworten des Nutzers, und schreibt dann die Spec mit den Antworten ergänzt. Die Session ist done, wenn der Frontier leer ist. Dann liegt das gemeinsame Verständnis in den `specs/` Dateien vor und kann als Basis für die Umsetzung (Epics) dienen.
+Der Agent schickt eine Runde raus (Fragen + Empfehlungen), wartet auf die Antworten des Nutzers, und schreibt dann die Spec mit den Antworten ergänzt. Die Session ist done, wenn der Frontier leer ist. Dann liegt das gemeinsame Verständnis in den `project-<name>/specs/` Dateien vor und kann als Basis für die Umsetzung mit `/implement-spec` dienen.

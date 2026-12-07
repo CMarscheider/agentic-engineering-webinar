@@ -7,5 +7,38 @@
 		"ANTHROPIC_DEFAULT_OPUS_MODEL": "openrouter/free",
 		"ANTHROPIC_DEFAULT_HAIKU_MODEL": "openrouter/free",
 		"CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1"
+	},
+	"permissions": {
+		"allow": [
+			"Read(**)",
+			"Grep(**)",
+			"Glob(**)",
+			"Bash(git status)",
+			"Bash(git diff *)",
+			"Bash(git log *)",
+			"Bash(npm run *)",
+			"Bash(npm test *)"
+		],
+		"ask": [
+			"Bash(git push *)",
+			"Bash(git merge *)",
+			"Bash(npm install *)",
+			"Bash(npm uninstall *)"
+		],
+		"deny": [
+			"Bash(git push --force *)",
+			"Bash(git push -f *)",
+			"Bash(git reset --hard *)",
+			"Bash(git clean -f *)",
+			"Bash(git checkout -- *)",
+			"Bash(git commit --no-verify *)",
+			"Bash(git branch -D *)",
+			"Bash(rm -rf *)",
+			"Read(./.env)",
+			"Read(./.env.*)",
+			"Read(**/*.local.json)",
+			"Read(**/secrets/**)",
+			"Read(**/credentials*)"
+		]
 	}
 }

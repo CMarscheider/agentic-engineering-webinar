@@ -197,7 +197,7 @@
   <div class="slide-inner center">
     <span class="kicker">KI-Workshop</span>
     <h1><span class="accent">Agentic Engineering</span><br>Repo, OpenRouter &amp; Skills</h1>
-    <p class="lead">Ein vorbereitetes Repo, kostenlose KI &uuml;ber OpenRouter &mdash;<br>und ein Agent, der mit Skills selbst recherchiert, plant, baut und pr&uuml;ft.</p>
+    <p class="lead">Ein vorbereitetes Repo, kostenlose KI &uuml;ber OpenRouter &mdash;<br>und ein Agent, der mit Skills h&auml;rtet, baut und sich selbst pr&uuml;ft.</p>
   </div>
 </section>
 
@@ -213,17 +213,14 @@
       </div>
       <div class="arrow">&rarr;</div>
       <div class="step">
-        <h3>2 &middot; Verstehen</h3>
-        <p>Wie das Repo aufgebaut ist und was Agentic Engineering ausmacht.</p>
+        <h3>2 &middot; H&auml;rten</h3>
+        <p>Mit <code>/grilling</code> den vorbereiteten Plan aus <code>projektbeschreibung/</code> zur Spec h&auml;rten.</p>
       </div>
       <div class="arrow">&rarr;</div>
       <div class="step accent">
         <h3>3 &middot; Bauen</h3>
-        <p>Mit Skills ein vorgegebenes Projekt aus einer Spec umsetzen.</p>
+        <p>Mit <code>/implement-spec</code> Epic f&uuml;r Epic autonom umsetzen &amp; pr&uuml;fen.</p>
       </div>
-    </div>
-    <div class="callout">
-      <p class="small">Basics (Terminal, HTML/CSS/JS) setzen wir voraus &mdash; der Fokus liegt klar auf <em>Agentic Engineering</em>.</p>
     </div>
   </div>
 </section>
@@ -237,12 +234,12 @@
     <div class="code">
       <span class="code-lang">Struktur</span>
 <pre class="tree"><span class="dir">.agenticWorkshop/</span>
-├── CLAUDE.md / AGENTS.md   <span class="c"># Projektregeln (Claude Code / Codex)</span>
-├── <span class="dir">.claude/</span> &middot; <span class="dir">.agents/</span>      <span class="c"># Settings + kuratierte Skills</span>
-├── <span class="dir">projektbeschreibung/</span>     <span class="c"># fertige Projekt-Spec + README</span>
-└── <span class="dir">specs/</span>                  <span class="c"># entsteht beim Arbeiten (roadmap, progress, tests)</span></pre>
+├── CLAUDE.md               <span class="c"># Leitplanken: Git, Modell-Wahl, Projektordner, Changelog, ADR</span>
+├── <span class="dir">.claude/skills/</span>        <span class="c"># plan &middot; grilling &middot; implement-spec &middot; design</span>
+├── <span class="dir">projektbeschreibung/</span>    <span class="c"># fertige Projekt-Pl&auml;ne (Ergebnis von /plan)</span>
+└── <span class="dir">project-&lt;name&gt;/</span>       <span class="c"># entsteht beim H&auml;rten (/grilling): specs/, docs/adr/, CHANGELOG.md, Code</span></pre>
     </div>
-    <p class="small muted">Der Agent liest <code>CLAUDE.md</code>/<code>AGENTS.md</code> automatisch &mdash; das sind die Leitplanken, die &uuml;ber generischen Best Practices stehen.</p>
+    <p class="small muted">Der Agent liest <code>CLAUDE.md</code> automatisch &mdash; hier stehen die Leitplanken dieses Repos, die im Zweifel vor allgemeinen Best Practices gelten.</p>
   </div>
 </section>
 
@@ -250,11 +247,11 @@
 <section class="slide">
   <div class="slide-inner">
     <span class="kicker">So arbeitest du damit</span>
-    <h2>Repo &rarr; Terminal &rarr; <span class="accent">loslegen</span></h2>
+    <h2>Repo &rarr; Terminal &rarr; <span class="accent">h&auml;rten</span></h2>
     <ol>
       <li>Repo-Ordner im <strong>Terminal</strong> &ouml;ffnen (oder im Editor das integrierte Terminal nutzen).</li>
       <li><code>claude</code> eingeben &mdash; der Agent startet und kennt durch <code>CLAUDE.md</code> schon die Projektregeln.</li>
-      <li>Einen <strong>Skill</strong> aufrufen (z.&nbsp;B. <code>/research</code>, <code>/plan</code>) und die <strong>Projekt-Spec</strong> aus <code>projektbeschreibung/</code> umsetzen lassen.</li>
+      <li>Den Skill <code>/grilling</code> aufrufen und den gew&uuml;nschten <strong>Projekt-Plan</strong> aus <code>projektbeschreibung/</code> nennen &mdash; <strong>nicht</strong> <code>/plan</code>: den Schritt haben die Workshop-Leiter schon f&uuml;r dich gemacht.</li>
     </ol>
     <div class="callout">
       <p class="small">Davor einmalig: den <em>OpenRouter-Key</em> eintragen &mdash; das machen wir in den n&auml;chsten zwei Folien.</p>
@@ -294,7 +291,10 @@
   }
 }</pre>
     </div>
-    <p class="small muted">Der Key kommt an die Stelle des <em>Anthropic-API-Tokens</em> (<code>ANTHROPIC_AUTH_TOKEN</code>). Danach einfach <code>claude</code> im Terminal starten &mdash; und kostenlos mit der KI arbeiten.</p>
+    <p class="small muted">Der Key kommt an die Stelle des <em>Anthropic-API-Tokens</em> (<code>ANTHROPIC_AUTH_TOKEN</code>). Danach einfach <code>claude</code> im Terminal starten.</p>
+    <div class="callout">
+      <p class="small">Auch kostenlose OpenRouter-Keys haben ein t&auml;gliches Limit (Anfragen/Guthaben) &mdash; f&uuml;r den Workshop bekommst du daher einen eigenen Key von uns, damit das Kontingent f&uuml;r die Session reicht.</p>
+    </div>
   </div>
 </section>
 
@@ -303,19 +303,19 @@
   <div class="slide-inner">
     <span class="kicker">Kernidee</span>
     <h2>Was ist <span class="accent">Agentic Engineering</span>?</h2>
-    <p class="lead">Du baust das <em>System</em>, nicht den Einzelprompt.</p>
+    <p class="lead">Du baust die Umgebung, in der der Agent arbeitet &mdash; nicht nur den einzelnen Prompt.</p>
     <div class="cols">
       <div class="card">
-        <h3>Die Frage fr&uuml;her</h3>
-        <p class="small muted">&bdquo;Wie formuliere ich <strong>diese eine Aufgabe</strong> gut?&ldquo; &mdash; und ich pr&uuml;fe jeden Schritt selbst.</p>
+        <h3>Klassisches Prompting</h3>
+        <p class="small muted">Du gibst eine Aufgabe, bekommst eine Antwort und pr&uuml;fst sie selbst &mdash; jeder Schritt einzeln.</p>
       </div>
       <div class="card accent">
-        <h3>Die Frage jetzt</h3>
-        <p class="small muted">&bdquo;Wie baue ich die <strong>Umgebung</strong>, damit der Agent die Aufgabe weitgehend allein korrekt erledigt <em>und sich selbst pr&uuml;ft</em>?&ldquo;</p>
+        <h3>Agentic Engineering</h3>
+        <p class="small muted">Du gibst dem Agenten Leitplanken (<code>CLAUDE.md</code>), Skills und eine Spec &mdash; er arbeitet mehrere Schritte selbstst&auml;ndig ab <em>und</em> pr&uuml;ft sein eigenes Ergebnis.</p>
       </div>
     </div>
     <div class="callout">
-      <p class="small">Leitplanken statt Einzelanweisungen &middot; Loops statt Einzelschritte &middot; Orchestrierung statt Solo-Agent.</p>
+      <p class="small">Konkret in diesem Repo: feste Regeln statt Einzelanweisungen (<code>CLAUDE.md</code>), wiederkehrende Abl&auml;ufe statt Handarbeit (Skills), Review an klaren Haltepunkten statt st&auml;ndigem Eingreifen.</p>
     </div>
   </div>
 </section>
@@ -372,33 +372,23 @@
     <span class="kicker">Werkzeuge, die der Agent selbst zieht</span>
     <h2>Die kuratierten <span class="accent">Skills</span></h2>
     <p class="small muted" style="margin-top:-10px;">Du tippst sie nicht einzeln ab &mdash; der Hauptagent ruft sie je nach Aufgabe <em>selbst</em> auf.</p>
+    <p class="small muted" style="margin-top:-4px;">Projekteigen (<code>.claude/skills/</code>) &mdash; deine Pipeline:</p>
     <div class="cols-3">
       <div class="card">
-        <h3>research</h3>
-        <p class="small muted">Vorweg Fakten, Beispiele &amp; Optionen sammeln &mdash; fundiert statt geraten.</p>
-      </div>
-      <div class="card">
         <h3>plan</h3>
-        <p class="small muted">Idee &rarr; knappe Roadmap in kleinen, pr&uuml;fbaren Epics.</p>
+        <p class="small muted">Idee &rarr; vollst&auml;ndiger Plan. Schon f&uuml;r <code>projektbeschreibung/</code> genutzt &mdash; f&uuml;r dich nur bei komplett neuen Projekten relevant.</p>
       </div>
       <div class="card">
-        <h3>grill-me</h3>
-        <p class="small muted">Der Agent l&ouml;chert <em>dich</em> mit Fragen &amp; deckt L&uuml;cken in der Spec auf, bevor Code entsteht.</p>
+        <h3>grilling</h3>
+        <p class="small muted">Der Agent l&ouml;chert <em>dich</em> mit Fragen &amp; deckt L&uuml;cken in der Spec auf. <strong>Hier steigst du ein.</strong></p>
       </div>
       <div class="card">
         <h3>implement-spec</h3>
-        <p class="small muted">Setzt ein Epic end-to-end um &mdash; committet laufend.</p>
-      </div>
-      <div class="card">
-        <h3>code-review</h3>
-        <p class="small muted">Pr&uuml;ft den Diff auf Bugs &amp; unn&ouml;tige Komplexit&auml;t.</p>
-      </div>
-      <div class="card">
-        <h3>design &middot; codebase-design</h3>
-        <p class="small muted">UI/UX bzw. Architektur durchdenken, bevor gebaut wird.</p>
+        <p class="small muted">Setzt ein Epic end-to-end um: Branch, autonome Entscheidungen + ADRs, Design-Politur, Review, Changelog &mdash; l&auml;uft automatisch mit.</p>
       </div>
     </div>
-    <p class="small muted" style="margin-top:14px;">Weitere im Baukasten: <span class="pill">verify</span><span class="pill">write-tests</span><span class="pill">debug / root-cause</span><span class="pill">simplify</span><span class="pill">security-review</span></p>
+    <p class="small muted" style="margin-top:16px;">Eingebaut, global (nicht projektspezifisch):</p>
+    <p class="small muted" style="margin-top:-8px;"><span class="pill">deep-research</span><span class="pill">code-review</span><span class="pill">verify</span><span class="pill">write-tests</span><span class="pill">simplify</span><span class="pill">security-review</span></p>
   </div>
 </section>
 
@@ -408,16 +398,16 @@
     <span class="kicker">Dein Autonomie-Modell</span>
     <h2>Spec rein &mdash; <span class="accent">Agent baut, du reviewst</span></h2>
     <div class="flow">
-      <div class="step"><h3>1 &middot; Spec geben</h3><p>Du reichst die Projekt-Spec ein. Das ist dein Haupt-Input.</p></div>
+      <div class="step"><h3>0 &middot; Plan liegt vor</h3><p>Aus <code>/plan</code> (schon erledigt) &mdash; dein Startpunkt ist <code>projektbeschreibung/</code>.</p></div>
       <div class="arrow">&rarr;</div>
-      <div class="step"><h3>2 &middot; grillen</h3><p>Einmal interaktiv: der Agent kl&auml;rt offene Fragen &amp; h&auml;rtet die Spec.</p></div>
+      <div class="step"><h3>1 &middot; grillen</h3><p>Einmal interaktiv: der Agent kl&auml;rt offene Fragen &amp; h&auml;rtet die Spec. <strong>Letzter Punkt f&uuml;r R&uuml;ckfragen.</strong></p></div>
       <div class="arrow">&rarr;</div>
-      <div class="step accent"><h3>3 &middot; autonom bauen</h3><p>Pro Epic plant, baut, testet &amp; fixt der Agent selbst &mdash; mit seinen Skills.</p></div>
+      <div class="step accent"><h3>2 &middot; autonom bauen</h3><p>Pro Epic baut, pr&uuml;ft &amp; poliert der Agent selbst &mdash; <em>keine</em> R&uuml;ckfragen mehr. Gro&szlig;e Entscheidungen werden als ADR dokumentiert, nicht erfragt.</p></div>
       <div class="arrow">&rarr;</div>
-      <div class="step"><h3>4 &middot; du reviewst</h3><p>An jeder <em>Epic-Grenze</em> h&auml;lt er an. Du pr&uuml;fst das Ergebnis, dann n&auml;chstes Epic.</p></div>
+      <div class="step"><h3>3 &middot; du reviewst</h3><p>An jeder <em>Epic-Grenze</em> h&auml;lt er an. Changelog &amp; ADRs pr&uuml;fen, dann n&auml;chstes Epic.</p></div>
     </div>
     <div class="callout">
-      <p class="small">Interaktiv nur <em>vorne</em> (grillen) und an den <em>Epic-Grenzen</em> (review). Dazwischen l&auml;uft der Agent allein. Nach jedem Epic <code>/clear</code> &mdash; frischer Kontext liefert bessere Ergebnisse.</p>
+      <p class="small">Interaktiv nur <em>vorne</em> (grillen) und an den <em>Epic-Grenzen</em> (review). Sobald <code>/implement-spec</code> l&auml;uft, entscheidet der Agent eigenst&auml;ndig &mdash; Faustregel: <em>sicher, skalierbar, wartbar vor schnell</em>.</p>
     </div>
   </div>
 </section>
@@ -425,24 +415,24 @@
 <!-- 12) DEIN PROJEKT -->
 <section class="slide">
   <div class="slide-inner">
-    <span class="kicker">Dein Projekt heute</span>
-    <h2>&#127876; Adventskalender-Quiz</h2>
-    <p class="lead">24 unterschiedlich gro&szlig;e T&uuml;rchen (24 am gr&ouml;&szlig;ten). Hinter jedem eine weihnachtliche Aufgabe &mdash; erst gel&ouml;st, dann &ouml;ffnet das n&auml;chste. Kleine Belohnungen unterwegs, gro&szlig;es Finale am 24.</p>
+    <span class="kicker">Such dir eins aus</span>
+    <h2>Die <span class="accent">drei Projekte</span></h2>
+    <p class="lead">Ein fertiger Plan pro Projekt liegt in <code>projektbeschreibung/</code> &mdash; du suchst dir eins aus, h&auml;rtest es (<code>/grilling</code>) und l&auml;sst es dann Epic f&uuml;r Epic bauen.</p>
     <div class="cols-3">
       <div class="card">
-        <h3>Aufgaben-Mix</h3>
-        <p class="small muted">Multiple-Choice &amp; Texteingabe plus Geschicklichkeits-Minigames (Stretch: Kugeln „abschie&szlig;en").</p>
+        <h3>&#127876; Adventskalender-Quiz</h3>
+        <p class="small muted">24 T&uuml;rchen mit weihnachtlichen Aufgaben, erst gel&ouml;st dann ge&ouml;ffnet &mdash; gro&szlig;es Finale am 24.</p>
       </div>
       <div class="card">
-        <h3>Datums-Logik</h3>
-        <p class="small muted">Dev-Toggle: heute alles nacheinander testen &mdash; sp&auml;ter nur das T&uuml;rchen des Tages, Verpasstes nachholbar.</p>
+        <h3>&#127878; Sylvester-Feuerwerk-Batterie</h3>
+        <p class="small muted">Richtige Antworten z&uuml;nden die n&auml;chste Stufe der Batterie &mdash; bis zum Mitternachts-Finale.</p>
       </div>
       <div class="card accent">
-        <h3>Optional: Accounts</h3>
-        <p class="small muted">Mit json-server leichte Profile &mdash; die ganze Familie spielt unabh&auml;ngig.</p>
+        <h3>&#127183; Farbkreis</h3>
+        <p class="small muted">Eigenst&auml;ndiges Kartenspiel (Farben/Zahlen, Sonderkarten) gegen 1&ndash;3 Bots &mdash; zeitlos, nicht saisongebunden.</p>
       </div>
     </div>
-    <p class="small muted" style="margin-top:14px;"><strong>Dein Job:</strong> nicht tippen &mdash; die Spec (<code>projektbeschreibung/</code>) vom Agenten umsetzen &amp; je Epic verifizieren lassen. Stack nach Level: HTML/CSS/JS + <code>json-server</code>, Vite+TS, Angular oder Django.</p>
+    <p class="small muted" style="margin-top:14px;">Der <strong>Stack ist frei w&auml;hlbar</strong> &mdash; nach eigenem Level: HTML/CSS/JS + <code>json-server</code>, Vite+TS, Angular oder Django.</p>
   </div>
 </section>
 
@@ -458,7 +448,7 @@
           <li><code>/clear</code> &mdash; Kontext leeren (neues Thema = frischer Start)</li>
           <li><code>/model</code> &mdash; Modell wechseln</li>
           <li><code>/context</code> &mdash; wie voll ist das Kontextfenster</li>
-          <li><code>/skills</code> &mdash; verf&uuml;gbare Skills zeigen</li>
+          <li><code>/usage</code> &mdash; verbleibendes Kontingent anzeigen</li>
         </ul>
       </div>
       <div class="card">
@@ -467,12 +457,11 @@
           <li><strong>Shift + Tab</strong> &mdash; Modus: normal &harr; auto-accept &harr; plan</li>
           <li><strong>Esc</strong> &mdash; Agent stoppen</li>
           <li><code>@datei</code> &mdash; Datei gezielt einbinden</li>
-          <li><code>!befehl</code> &mdash; Shell-Befehl direkt ausf&uuml;hren</li>
         </ul>
       </div>
     </div>
     <div class="callout">
-      <p class="small">Fasse den Agenten nicht mit zu vielen Themen gleichzeitig an &mdash; ein Thema, sauberer Kontext, dann <code>/clear</code>.</p>
+      <p class="small">Ein Thema pro Kontext: nach einem abgeschlossenen Epic oder Themenwechsel <code>/clear</code> nutzen, statt mehrere Themen in einer Session zu vermischen &mdash; das h&auml;lt die Ergebnisse pr&auml;ziser.</p>
     </div>
   </div>
 </section>
@@ -482,14 +471,16 @@
   <div class="slide-inner center">
     <span class="kicker">Jetzt du</span>
     <h1>Los geht&rsquo;s &#128640;</h1>
-    <p class="lead">Key eintragen &rarr; <code>claude</code> starten &rarr; Skill w&auml;hlen &rarr; die Spec umsetzen lassen.</p>
+    <p class="lead">Key eintragen &rarr; <code>claude</code> starten &rarr; <code>/grilling</code> &rarr; <code>/implement-spec</code>.</p>
     <div style="margin-top:10px;">
-      <span class="pill">/research</span>
-      <span class="pill">/plan</span>
-      <span class="pill">/grill-me</span>
+      <span class="pill">/grilling</span>
       <span class="pill">/implement-spec</span>
+      <span class="pill">/design</span>
       <span class="pill">/code-review</span>
       <span class="pill">/verify</span>
+    </div>
+    <div class="callout" style="text-align:left; margin-top:22px;">
+      <p class="small"><strong>Shift + Tab</strong> &mdash; schalte auf <strong>Auto-Mode</strong>, bevor <code>/implement-spec</code> l&auml;uft: ohne st&auml;ndige Best&auml;tigungen baut der Agent Epic f&uuml;r Epic durch, bis er an der Epic-Grenze zum Review anh&auml;lt.</p>
     </div>
   </div>
 </section>
