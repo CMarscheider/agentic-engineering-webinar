@@ -90,7 +90,7 @@ Der **Plan-Schritt ist für dich schon erledigt** — die Workshop-Leiter haben 
 │   ├── agentic_workshop_slides.html     # Slides zum Workshop
 │   ├── adventskalender-plan.md          # von /plan erzeugt, zum Härten bereit
 │   ├── sylvester-plan.md                # von /plan erzeugt, zum Härten bereit
-│   └── uno-plan.md                      # von /plan erzeugt, zum Härten bereit
+│   └── tres-plan.md                     # von /plan erzeugt, zum Härten bereit
 ├── project-<name>/              # entsteht beim Härten (/grilling) — ein Ordner pro Projekt
 │   ├── specs/
 │   │   └── spec1.md              # Grill-Protokoll
@@ -170,9 +170,9 @@ Das spart Token und Rechenleistung – für den Workshop ist das völlig ausreic
 - **Idee:** mehrstufige Feuerwerks-Batterie, Funken springen zur nächsten Lunte.
 - **Epic-Zuschnitt:** Batterie/Quiz-Kern, Datums-Logik/Mini-Games/Finale, optional Backend-Accounts.
 
-### 3. Farbkreis 🃏
+### 3. Tres 🃏
 
-- **Idee:** UNO-ähnliches Kartenspiel — Spieler:in tritt gegen 1–3 Bots an und legt passende Farbe/Zahl/Symbol ab; Sonderkarten (Skip, Reverse, Draw Two, Wild) drehen die Runde. Nicht jahreszeitlich gebunden, zeitlos spielbar.
+- **Idee:** Klassisches Kartenfarben-Duell — Spieler:in tritt gegen 1–3 Bots an und legt passende Farbe/Zahl/Symbol ab; Sonderkarten (Skip, Reverse, Draw Two, Wild) drehen die Runde. Nicht jahreszeitlich gebunden, zeitlos spielbar.
 - **Epic-Zuschnitt:** Spiel-/Regel-Kern, Bot-Gegner/Sonderkarten/Rundenende, optional Multiplayer-Erweiterung.
 
 Die Pläne folgen demselben Muster:
