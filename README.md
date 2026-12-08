@@ -81,6 +81,7 @@ Der **Plan-Schritt ist für dich schon erledigt** — die Workshop-Leiter haben 
 │   └── skills/
 │       ├── plan/SKILL.md         # Idee → vollständiger Projekt-Plan (schon von den Workshop-Leitern genutzt)
 │       ├── grilling/SKILL.md     # Plan härten: Design-Baum, Frontier-Fragen → Spec
+│       ├── plan-custom-epic/SKILL.md # Eigenes/offenes Epic: Kenntnisstand & Ressourcen klären, Optionen vorstellen
 │       ├── implement-spec/SKILL.md  # Gehärtete Spec Epic für Epic umsetzen
 │       └── design/SKILL.md       # UI/UX-Politur-Durchgang je Epic
 ├── backend/
@@ -187,6 +188,7 @@ Projekteigene Skills (`.claude/skills/`) — bilden zusammen die Pipeline dieses
 |---|---|
 | `plan` | Idee → vollständiger Projekt-Plan mit Epic-Zuschnitt. Schon durch die Workshop-Leiter für `projektbeschreibung/` genutzt — für dich nur relevant bei einem komplett neuen Projekt. |
 | `grilling` | Härtet einen vorliegenden Plan durch gezielte Fragen (Design-Baum, Frontier-basiert) zur Spec → legt dafür `project-<name>/` an und schreibt `project-<name>/specs/specN.md`. **Hier steigst du ein.** |
+| `plan-custom-epic` | Einstieg für **eigene Features/Epics, die der Plan nicht vorgibt** (z. B. das offene Epic 3): klärt zuerst Zielbild, Stack, Kenntnisstand und Ressourcen, stellt passende Umsetzungsoptionen vor und übergibt dann an `/grilling`. |
 | `implement-spec` | Setzt eine gehärtete Spec Epic für Epic um: Branch, autonome Entscheidungen + ADRs, Design-Politur, Code-Review, Changelog. |
 | `design` | UI/UX-Politur-Durchgang je Epic (Typografie, Spacing, Farbe, Zustände, Accessibility). |
 

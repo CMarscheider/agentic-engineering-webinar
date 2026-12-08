@@ -63,6 +63,7 @@ Grundsatz (gilt für normale Projekte, **nicht** für den Workshop-Modus):
 - Gehärtete Specs/Grill-Protokolle leben in `project-<name>/specs/` (aufsteigend nummeriert, z. B. `spec1.md`, `spec2.md` — nie überschreiben oder löschen).
 - Epics werden einzeln umgesetzt, nicht parallel. Nach jedem Epic: Review (Agent und/oder Nutzer) → ggf. Fixes → erst dann das nächste Epic starten.
 - Vor dem Umsetzen eines größeren Vorhabens erst einen Plan erstellen und mit dem Nutzer abstimmen, statt direkt loszuimplementieren.
+- **Eigene Features/Epics, die der Plan nicht vorgibt** (z. B. das offene Epic 3 oder eine persönliche Erweiterung): zuerst `/plan-custom-epic` — der Skill klärt Stack, Kenntnisstand und Ressourcen der Person und stellt passende Optionen vor, bevor `/grilling` und `/implement-spec` folgen. Nicht direkt mit der Planung oder Umsetzung beginnen.
 
 ## Definition of Done
 

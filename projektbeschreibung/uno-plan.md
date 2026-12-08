@@ -152,12 +152,35 @@ Kein Frage-Antwort-Schema wie bei den Saison-Projekten — die Interaktion **ist
 
 Multiplayer ist **nicht** ausgeschlossen und auch **kein Pflichtteil**, sondern eine **optionale
 Erweiterung**, die du selbst planst und baust. Die **Spielregeln** aus Epic 1/2 liegen in eigenen
-Funktionen (Abschnitt 10), an die ein Mehrspieler-Modus andocken kann. Wie viel Umbau dafür nötig ist,
-hängt vom gewählten Stack ab und klärst du in der Planung.
+Funktionen (Abschnitt 10), an die ein Mehrspieler-Modus andocken kann. Wie viel Umbau dafür nötig ist
+und welche Umsetzung für dich realistisch ist, hängt von **deinem Stack, deinem Kenntnisstand und deinen
+Ressourcen** (z. B. nur statischer Webspace vs. eigene VM) ab — das klärt der Agent zu Beginn von Epic 3
+mit dir, bevor die eigentliche Planung startet (siehe Abschnitt 11).
 
 **Ausgangsidee (nur als Anstoß, nicht als Vorgabe):** Statt lokaler Bots treten echte Mitspieler:innen
 gegeneinander an, z. B. über einen Raum-Code. **Wie** das aussieht — Aufbau, Technologien, Umfang,
 Abgrenzung — entscheidest **du** in der Planungs-Session mit dem Agenten (siehe Abschnitt 11, Epic 3).
+
+**Hinweise für die Planung des Mehrspieler-Modus (für den Agenten — zum Lückenfinden, keine Fragenliste zum
+Vorlesen):**
+
+- **Spielzustand braucht einen Vermittler.** Reiner statischer Webspace kann keinen Zustand zwischen
+  Geräten verteilen. Es braucht einen Echtzeit-Dienst (z. B. Backend-as-a-Service) oder einen eigenen
+  Server; ohne beides bleiben nur Direktverbindungen zwischen den Geräten (z. B. WebRTC) mit deutlich
+  schwächerem Schutz fremder Hände. Dienst-Limits und Tarife selbst recherchieren.
+- **Wer führt die Regeln aus?** Auf einem eigenen Server kann das serverseitig geschehen, sodass kein
+  Client fremde Hände sieht. Ohne Server müsste ein Spieler-Client (der „Host") die Regeln ausführen — er
+  kennt dann alle Hände. Diese Abweichung von der Leitplanke muss die Person verstehen und als ADR
+  festhalten. In beiden Fällen bleibt die Spiellogik die einzige Quelle der Regeln.
+- **Bot-Logik wiederverwenden:** Bots entscheiden nur mit ihrer eigenen Sicht auf das Spiel. Das passt
+  zum Auffüllen freier Plätze und zum Ersatz bei ausgefallenen Mitspielern.
+- **Themen, die im Einzelspiel keine Rolle spielten und in der Planung nicht fehlen sollten:** der
+  „Tres!"-Ruf für mehrere Menschen · Verbindungsabbruch und Wiedereinstieg · untätige Spieler (Zug-Limit) ·
+  Ausfall des Hosts bzw. Spielleiters · Raum-Code, Beitritt und Lebensdauer eines Raums · Bedienung auf dem
+  Handy · Mindest- und Höchstzahl der Spieler und Bot-Auffüllung · Umfang (z. B. kein Chat, keine Konten).
+- **Testbarkeit:** Echtzeit-Dienste sind aus manchen Umgebungen nicht erreichbar — früh klären, wie
+  Regeln und Abläufe ohne den Dienst geprüft werden können (z. B. über eine austauschbare
+  Übertragungsschicht) und was nur per Hand mit mehreren Geräten prüfbar ist.
 
 ### 7.2 Weitere denkbare Erweiterungen
 
@@ -255,21 +278,19 @@ Sichtbare Texte auf **Deutsch**, Code & Bezeichner auf **Englisch**.
 - **Epic 3 (optional) — Eigenes Feature, Ausgangsidee Multiplayer:** Dieses Epic ist **bewusst nicht
   vorgeplant**. Du spezifizierst und baust es selbst, nach dem Muster von Epic 1/2.
 
-  **Anweisung an den Agenten:** Wenn die Teilnehmerin / der Teilnehmer Epic 3 starten will,
-  1. frage zuerst, **was gebaut werden soll** (Multiplayer aus Abschnitt 7.1 oder ein anderes Feature
-     aus 7.2 bzw. ein eigenes) und lass die Person das Zielbild **in eigenen Worten** beschreiben;
-  2. plane Aufbau, Technologien, Umfang und Abgrenzung **gemeinsam mit der Person** per `/grilling`
-     und/oder `/plan` — **gib keine fertige Fragen- oder Lösungsliste vor**, die Person soll die offenen
-     Punkte selbst herausarbeiten; du hakst nach, deckst Lücken auf und gibst Empfehlungen;
-  3. halte das Ergebnis als nächste `specN.md` im Projektordner fest (`project-<name>/specs/`,
-     Spec-Protokoll wie bei Epic 1/2) und dokumentiere große Entscheidungen als ADR;
-  4. setze es danach mit `/implement-spec` um (Branch, Review, Changelog wie gewohnt).
+  **Vorgehen:** Epic 3 wird nicht direkt gehärtet, sondern startet mit dem Skill **`/plan-custom-epic`**
+  (`.claude/skills/plan-custom-epic/SKILL.md`). Er klärt zuerst Zielbild, Stack, Kenntnisstand und
+  verfügbare Ressourcen, stellt dazu passende Umsetzungsoptionen vor und übergibt dann an `/grilling` →
+  `specN.md` (`project-<name>/specs/`) → `/implement-spec`. Was für dich realistisch machbar ist, hängt von
+  Stack, Kenntnisstand und Ressourcen ab (z. B. nur statischer Webspace vs. eigene VM). Für den
+  Mehrspieler-Modus gelten zusätzlich die Hinweise in Abschnitt 7.1.
 
   **Leitplanken (gelten für jedes Epic-3-Feature):**
   - Die Spiellogik aus Epic 1/2 bleibt die **einzige Quelle der Wahrheit**; keine duplizierte
     Regel-Logik in UI, Server oder Client.
   - Epic 1 und 2 müssen **weiterhin funktionieren** (Tests laufen durch).
   - Beim Multiplayer: **Bot-Regel sinngemäß beibehalten** — kein Client darf Informationen über fremde
-    Hände erhalten, die er nicht sehen dürfte.
+    Hände erhalten, die er nicht sehen dürfte. Lässt die gewählte Architektur das nicht lückenlos zu
+    (siehe Hinweise in 7.1), muss die Abweichung bewusst als **ADR** festgehalten werden.
   - Eine Person darf Epic 3 auch **weglassen** oder **verkleinern**, wenn die Zeit knapp ist; Umfang und
     Ehrgeiz bestimmt sie selbst.
