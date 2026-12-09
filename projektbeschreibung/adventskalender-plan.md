@@ -136,6 +136,22 @@ Alle Stacks der Weiterbildung sind erlaubt — jede/r nach Level:
 
 Sichtbare Texte auf **Deutsch**, Code & Bezeichner auf **Englisch**.
 
+## Offene Fragen fürs Härten (`/grilling` muss das mit der/dem Teilnehmenden klären)
+
+> Diese Punkte sind **bewusst noch nicht entschieden**. Beim Härten der Spec (`/grilling`) soll der Agent
+> die/den Teilnehmenden hierzu **gezielt grillen**, bis klare, umsetzbare Antworten vorliegen — nicht
+> einfach selbst festlegen.
+
+- **Zufällige Anzeige der Nummern in der Gesamtübersicht:** Sollen die Türchen im Grid in **zufälliger
+  Reihenfolge** angeordnet sein (Nummern durcheinander, wie bei echten Adventskalendern) oder **geordnet
+  1–24**? Falls zufällig: einmal fix pro Spiel/Session gemischt oder bei jedem Reload neu? Wie wirkt sich
+  das auf die sequenzielle Freischaltung und das Wiederfinden des aktuellen Türchens aus?
+- **Belohnung nach einzelnen Türchen:** Wie genau sieht die „kleine Belohnung“ pro Türchen aus — nur Text/
+  Emoji, oder auch Bild/Animation/kleiner Effekt? Gleich für alle Türchen oder je Türchen individuell?
+  Wie lange/wie wird sie angezeigt (Overlay, im Türchen, Toast)?
+- **Design:** Welche optische Richtung soll der Kalender haben (Stil, Farbwelt, Stimmung, Illustrationen vs.
+  schlicht)? Gibt es Vorbilder/Referenzen? Was ist Pflicht, was „nice to have“?
+
 ## 11. Epic-Zuschnitt (2 Pflicht + 1 optional → 2–3 h)
 
 - **Epic 1 — Kalender & Quiz-Kern:** unregelmäßiges 24er-Grid (24 am größten), Zustände, `mc`-Fragen,

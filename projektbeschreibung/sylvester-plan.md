@@ -125,6 +125,20 @@ Alle Stacks der Weiterbildung sind erlaubt — jede/r nach Level:
 
 Sichtbare Texte auf **Deutsch**, Code & Bezeichner auf **Englisch**.
 
+## Offene Fragen fürs Härten (`/grilling` muss das mit der/dem Teilnehmenden klären)
+
+> Diese Punkte sind **bewusst noch nicht entschieden**. Beim Härten der Spec (`/grilling`) soll der Agent
+> die/den Teilnehmenden hierzu **gezielt grillen**, bis klare, umsetzbare Antworten vorliegen — nicht
+> einfach selbst festlegen.
+
+- **Design der Lunten:** Wie sollen die Lunten/Stufen optisch aussehen? Realistische Feuerwerksbatterie
+  oder stilisiert/abstrakt? Wie werden die Zustände (*verriegelt*, *bereit/zündbar*, *gezündet*) visuell
+  dargestellt — z. B. brennende vs. erloschene Lunte, Funkenanimation, Farb-/Glow-Wechsel? Gibt es
+  Vorbilder/Referenzen?
+- **Stärke des End-Feuerwerks:** Wie opulent soll das Mitternachts-Finale werden? Wie viele Salven/Farben,
+  wie lange, mit Sound? Reicht eine solide Animation oder soll es ein „Wow“-Effekt mit mehreren Phasen
+  werden? Wo liegt die Grenze zwischen „beeindruckend“ und „Performance/Aufwand noch workshop-tauglich“?
+
 ## 11. Epic-Zuschnitt (2 Pflicht + 1 optional → 2–3 h)
 
 - **Epic 1 — Batterie & Quiz-Kern:** vertikale N-Stufen-Ansicht (Finale-Stufe hervorgehoben), Zustände, `mc`-Fragen, richtig/Blindgänger-Logik, sequenzielle Freischaltung, kleine Belohnung je Stufe, einfache Persistenz (localStorage).

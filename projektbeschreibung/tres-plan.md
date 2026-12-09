@@ -191,6 +191,17 @@ einem ganz eigenen Feature füllen:
 - Schwierigkeitsgrad-Auswahl für Bots.
 - Soundeffekte beim Kartenlegen.
 
+## Offene Fragen fürs Härten (`/grilling` muss das mit der/dem Teilnehmenden klären)
+
+> Diese Punkte sind **bewusst noch nicht entschieden**. Beim Härten der Spec (`/grilling`) soll der Agent
+> die/den Teilnehmenden hierzu **gezielt grillen**, bis klare, umsetzbare Antworten vorliegen — nicht
+> einfach selbst festlegen.
+
+- **Spielregeln anzeigen:** Sollen die Spielregeln im Produkt **angezeigt** werden (z. B. Regel-Panel,
+  „Wie spielt man?“-Button, Onboarding-Screen) oder wird Regelkenntnis vorausgesetzt? Falls ja: Wo und
+  wie (ausklappbares Hilfe-Overlay, eigene Seite, Tooltips pro Sonderkarte — vgl. Stretch in Abschnitt 6)?
+  Wie ausführlich (Kurzreferenz vs. vollständige Regeln)?
+
 ## 8. Akzeptanzkriterien (verifizierbar — Grundlage für `/verify`)
 
 - [ ] Partie startet mit korrekter Kartenverteilung (7 Handkarten je Spielpartei, 1 offene Ablagekarte,
