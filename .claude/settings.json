@@ -1,12 +1,72 @@
 {
-	"env": {
-		"ANTHROPIC_BASE_URL": "https://openrouter.ai/api",
-		"ANTHROPIC_AUTH_TOKEN": "YOUR_API_KEY_sk-or-v1-...",
-		"ANTHROPIC_API_KEY": "",
-		"ANTHROPIC_DEFAULT_SONNET_MODEL": "openrouter/free",
-		"ANTHROPIC_DEFAULT_OPUS_MODEL": "openrouter/free",
-		"ANTHROPIC_DEFAULT_HAIKU_MODEL": "openrouter/free",
-		"CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1"
+	"sandbox": {
+		"enabled": true,
+		"failIfUnavailable": true,
+		"autoAllowBashIfSandboxed": true,
+		"allowUnsandboxedCommands": false,
+		"network": {
+			"allowedDomains": [
+				"*.google.com",
+				"*.npmjs.org",
+				"*.googleapis.com",
+				"*.microsoft.com",
+				"*.pypi.org",
+				"*.nodejs.org",
+				"*.github.com",
+				"github.com",
+				"*.githubusercontent.com",
+				"*.windows.net",
+				"localhost",
+				"*.context7.com",
+				"pypi.org",
+				"metadata.google.internal",
+				"*.astral.sh",
+				"*.openrouter.ai",
+				"openrouter.ai",
+				"openrouter.ai/api"
+			],
+			"allowUnixSockets": [],
+			"allowAllUnixSockets": false,
+			"allowLocalBinding": true
+		},
+		"filesystem": {
+			"allowWrite": [
+				"/tmp",
+				"~/.gradle",
+				"~/.docker",
+				"~/.cache/ms-playwright",
+				"~/.pyenv",
+				"~/.cache/firebase/emulators/",
+				"~/.claude/plugins"
+			],
+			"denyWrite": ["~/"],
+			"denyRead": ["~/"],
+			"allowRead": [
+				"~/dev/work/student-progress",
+				"~/dev/work/da_system_backend",
+				"~/dev/own/_da-projects/hotelanwendung",
+				"~/dev/own/_da-projects/foods_are_food",
+				"~/dev/own/_examples_spikes/_hotelanwendung-sandbox",
+				"~/dev/own/zz-weiterbildung/udemy/KI-Automationen-mit-n8n/embeded_chat",
+				"~/dev/own/zz-weiterbildung/learning-ai/supabase_2026-08-11/reference",
+				"~/dev/own/_knowledge-base/Knowledge Base",
+				"~/dev/own/_knowledge-base",
+				"~/dev/own/devbox",
+				"~/install/google-cloud-sdk",
+				"~/.nvm",
+				"~/.sdkman",
+				"~/.config/gh",
+				"~/.gradle",
+				"~/.cache/ms-playwright",
+				"~/.pyenv",
+				"~/.local/bin",
+				"~/.bun/bin",
+				"~/.claude/",
+				"~/.gitconfig",
+				"~/.git-hooks/"
+			]
+		},
+		"enableWeakerNestedSandbox": false
 	},
 	"permissions": {
 		"allow": [
@@ -19,12 +79,7 @@
 			"Bash(npm run *)",
 			"Bash(npm test *)"
 		],
-		"ask": [
-			"Bash(git push *)",
-			"Bash(git merge *)",
-			"Bash(npm install *)",
-			"Bash(npm uninstall *)"
-		],
+		"ask": ["Bash(git push *)", "Bash(git merge *)", "Bash(npm install *)", "Bash(npm uninstall *)"],
 		"deny": [
 			"Bash(git push --force *)",
 			"Bash(git push -f *)",
