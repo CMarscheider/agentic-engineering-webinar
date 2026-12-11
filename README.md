@@ -13,7 +13,7 @@ Das Repo liefert alles, was du für den Workshop brauchst:
 1. **Vorbereitete Projekt-Pläne** (`projektbeschreibung/`) mit vollständigem Epic-Zuschnitt — das Ergebnis des `/plan`-Skills, den die Workshop-Leiter bereits vorab durchlaufen haben.
 2. **Projekt-Skills** (`.claude/skills/`) für die gesamte Pipeline: `plan`, `grilling`, `implement-spec`, `design` (siehe „Skills im Überblick").
 3. **`CLAUDE.md`** – die Leitplanken des Repos: Git-Workflow, Modell-Wahl, Changelog- & ADR-Pflicht, Zusammenarbeit.
-4. **OpenRouter-Konfiguration** (`.claude/settings.json`) für kostenloses KI-Testing – **plus** deine persönliche `.claude/settings.local.json` (per `.gitignore` ignoriert, siehe unten).
+4. **Claude-Code-Konfiguration:** `.claude/settings.json` (Sandbox, Netzwerk-Freigaben, Berechtigungen – für alle gleich) **plus** deine persönliche `.claude/settings.local.json` mit OpenRouter-Key und Modell (per `.gitignore` ignoriert, Vorlage: `.claude/settings.local.example.json`, siehe unten).
 5. **Ein Backend-Platzhalter** (`backend/db.json`) für `json-server`.
 
 Die Slides dazu: [`projektbeschreibung/agentic_workshop_slides.html`](projektbeschreibung/agentic_workshop_slides.html).
@@ -31,16 +31,9 @@ Der **Plan-Schritt ist für dich schon erledigt** — die Workshop-Leiter haben 
 ### Phase 1 – Verstehen & Setup
 
 - Du klonst das Repo.
-- **OpenRouter-Key** anlegen (Free) und in die Claude-Code-Settings eintragen:
-  ```json
-  {
-    "env": {
-      "ANTHROPIC_BASE_URL": "https://openrouter.ai/api",
-      "ANTHROPIC_AUTH_TOKEN": "sk-or-v1-DEIN-KEY"
-    }
-  }
-  ```
-- **Tipp:** Persönliche Zugänge (z. B. deinen eigenen OpenRouter-Key) gehören in deine **selbst angelegte** `.claude/settings.local.json` – sie wird per `.gitignore` ignoriert und nicht ins Repo committed (siehe Abschnitt „Lokale Settings").
+- `npm install` ausführen (installiert `json-server`).
+- **OpenRouter-Key** anlegen (Free).
+- `.claude/settings.local.example.json` nach `.claude/settings.local.json` kopieren und dort deinen Key eintragen (siehe Abschnitt „Lokale Settings"). Die Datei wird per `.gitignore` ignoriert und nicht ins Repo committed.
 - In Claude Code starten (`claude`) – der Agent kennt danach das Modell via OpenRouter und liest automatisch `CLAUDE.md`.
 
 ### Phase 2 – Spec härten (`/grilling`)
@@ -76,8 +69,9 @@ Der **Plan-Schritt ist für dich schon erledigt** — die Workshop-Leiter haben 
 .agenticWorkshop/              # Repo-Root
 ├── CLAUDE.md                   # Leitplanken: Git-Workflow, Modell-Wahl, Projektordner, Changelog, ADR, Zusammenarbeit
 ├── .claude/
-│   ├── settings.json            # OpenRouter-Env (Key = Platzhalter)
-│   ├── settings.local.json      # ⚠️ Selbst anlegen! (wird ignoriert – siehe Abschnitt „Lokale Settings")
+│   ├── settings.json            # Sandbox, Netzwerk-Freigaben, Berechtigungen (für alle gleich)
+│   ├── settings.local.example.json # Vorlage für deine lokalen Settings (OpenRouter-Key, Modell)
+│   ├── settings.local.json      # ⚠️ Selbst anlegen (Kopie der Vorlage)! Wird ignoriert – siehe Abschnitt „Lokale Settings"
 │   └── skills/
 │       ├── plan/SKILL.md         # Idee → vollständiger Projekt-Plan (schon von den Workshop-Leitern genutzt)
 │       ├── grilling/SKILL.md     # Plan härten: Design-Baum, Frontier-Fragen → Spec
@@ -101,7 +95,7 @@ Der **Plan-Schritt ist für dich schon erledigt** — die Workshop-Leiter haben 
 └── README.md
 ```
 
-> Hinweis: Der Agent liest `CLAUDE.md` und `.claude/settings.json` automatisch – hier sind die **Leitplanken und Zugänge** hinterlegt.
+> Hinweis: Claude Code liest `CLAUDE.md`, `.claude/settings.json` und `.claude/settings.local.json` automatisch – `CLAUDE.md` enthält die **Leitplanken**, `settings.json` die **Sandbox und Berechtigungen**, `settings.local.json` deinen **persönlichen Zugang**.
 
 ---
 
@@ -112,11 +106,22 @@ Der **Plan-Schritt ist für dich schon erledigt** — die Workshop-Leiter haben 
 
 **So gehst du vor:**
 
-- 1. Im Repo ".claude/" die Datei anlegen
-
-- Ersetze `sk-or-v1-DEIN-PERSÖNLICHER-KEY` durch deinen **eigenen OpenRouter-Key**.
+1. Die Vorlage kopieren:
+   ```bash
+   # macOS / Linux / WSL / Git Bash
+   cp .claude/settings.local.example.json .claude/settings.local.json
+   ```
+   ```powershell
+   # Windows PowerShell
+   Copy-Item .claude\settings.local.example.json .claude\settings.local.json
+   ```
+   ```bat
+   :: Windows Eingabeaufforderung (cmd)
+   copy .claude\settings.local.example.json .claude\settings.local.json
+   ```
+2. In `.claude/settings.local.json` den Platzhalter `<DEIN_API_KEY_HIER_EINFÜGEN>` durch deinen **eigenen OpenRouter-Key** (`sk-or-v1-…`) ersetzen. Modell und Base-URL sind bereits eingetragen.
 - Die Datei wird **nicht** versioniert – dein Key bleibt lokal.
-- Beim Start von `claude` wird sie automatisch mit geladen (sie überschreibt `.claude/settings.json`).
+- Beim Start von `claude` wird sie automatisch mit geladen (ihre Werte ergänzen bzw. überschreiben `.claude/settings.json`).
 
 ---
 
@@ -127,13 +132,32 @@ Der **Plan-Schritt ist für dich schon erledigt** — die Workshop-Leiter haben 
 - **OpenRouter-Key** (kostenlos) – als `ANTHROPIC_AUTH_TOKEN` hinterlegt.
 - Grundkenntnisse in Terminal & HTML/CSS/JS sind empfohlen, aber nicht zwingend.
 
+### 💻 Betriebssystem & Sandbox
+
+Claude Code läuft in diesem Repo mit aktivierter **Sandbox** (Befehle des Agenten dürfen nur im Projektordner schreiben und nur freigegebene Domains erreichen).
+
+| System | Hinweis |
+|---|---|
+| **macOS** | Sandbox funktioniert ohne weitere Installation. |
+| **Linux** | Vorher `bubblewrap` und `socat` installieren, z. B. `sudo apt install bubblewrap socat` (Debian/Ubuntu) bzw. `sudo dnf install bubblewrap socat` (Fedora). |
+| **Windows mit WSL2** (empfohlen) | Repo **innerhalb von WSL** klonen und Claude Code dort starten. Wie unter Linux vorher `bubblewrap` und `socat` installieren. |
+| **Windows nativ** | **Git for Windows** (Git Bash) muss installiert sein. Die Sandbox steht hier nicht zur Verfügung: Claude Code läuft ohne Sandbox und fragt Befehle einzeln zur Bestätigung ab. Das funktioniert, ist aber etwas langsamer im Ablauf. |
+
+> ⚠️ **Wichtig für Linux/WSL:** Fehlen `bubblewrap` oder `socat`, startet Claude Code trotzdem – aber **ohne Sandbox** und ohne deutliche Warnung. Bitte die Pakete also **vor** dem Workshop installieren. Mit `/sandbox` kannst du in Claude Code prüfen, ob die Sandbox aktiv ist.
+
+### 🐍 Optional: Python-Backend
+
+Für ein freiwilliges Python-Backend (z. B. Django) sind PyPI, python.org, djangoproject.com, Read the Docs und uv (astral.sh) in der Sandbox bereits freigegeben. `pip install` und `uv add` fragen vor der Ausführung nach.
+
 ---
 
 ## ⚡ Schnellstart (für dich)
 
 ```bash
-git clone <REPO-URL>
-cd agentic-engineering-workshop
+git clone https://github.com/Developer-Akademie-Frontendkurs/agentic-engineering-webinar.git
+cd agentic-engineering-webinar
+npm install
+cp .claude/settings.local.example.json .claude/settings.local.json   # danach Key eintragen (Windows: siehe „Lokale Settings")
 claude
 ```
 
@@ -207,7 +231,7 @@ Eingebaute, globale Skills (gehören zu Claude Code, nicht projektspezifisch ang
 
 Alle Stacks der Weiterbildung sind erlaubt:
 
-- **Empfohlen:** HTML/CSS/JS + `json-server` (`npx json-server backend/db.json`).
+- **Empfohlen:** HTML/CSS/JS + `json-server` (`npm run backend`).
 - **Auch möglich:** Vite + TypeScript, Angular, Python/Django.
 
 ---
@@ -215,7 +239,7 @@ Alle Stacks der Weiterbildung sind erlaubt:
 ## 📏 Nützliche Befehle
 
 ```bash
-npx json-server backend/db.json     # Fake-API starten
+npm run backend                    # Fake-API starten (json-server auf http://localhost:3000)
 claude                             # Agent starten
 ```
 

@@ -2,19 +2,21 @@
 	"name": "agentic-engineering-webinar",
 	"version": "1.0.0",
 	"description": "Base repository for the Developer Academy’s AI Agentic Engineering workshop on 12 December 2026",
-	"homepage": "https://github.com/Developer-Akademie-Frontendkurs/agentic-engineering-workshop#readme",
+	"homepage": "https://github.com/Developer-Akademie-Frontendkurs/agentic-engineering-webinar#readme",
 	"bugs": {
-		"url": "https://github.com/Developer-Akademie-Frontendkurs/agentic-engineering-workshop/issues"
+		"url": "https://github.com/Developer-Akademie-Frontendkurs/agentic-engineering-webinar/issues"
 	},
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/Developer-Akademie-Frontendkurs/agentic-engineering-workshop.git"
+		"url": "git+https://github.com/Developer-Akademie-Frontendkurs/agentic-engineering-webinar.git"
 	},
 	"license": "ISC",
 	"author": "Developer Akademie",
 	"type": "commonjs",
 	"main": "index.js",
-	"scripts": {},
+	"scripts": {
+		"backend": "json-server backend/db.json"
+	},
 	"devDependencies": {
 		"json-server": "^1.0.0-beta.15"
 	}
