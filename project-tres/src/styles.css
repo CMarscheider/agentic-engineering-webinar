@@ -1,1 +1,42 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --ink: #0b0b18;
+  --paper: #f5f3ff;
+  --paper-dim: #b9b3d6;
+  --neon-pink: #ff4d6d;
+  --pink-deep: #a3123a;
+  --neon-yellow: #ffe14d;
+  --neon-green: #3dff9e;
+  --neon-blue: #4dd8ff;
+  --surface: #141428;
+  --surface-2: #1d1d3a;
+  --line: #2e2e57;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(255, 77, 109, 0.18), transparent 42%),
+    radial-gradient(circle at 85% 100%, rgba(77, 216, 255, 0.16), transparent 48%),
+    var(--ink);
+  color: var(--paper);
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}

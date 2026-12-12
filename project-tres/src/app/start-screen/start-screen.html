@@ -1,0 +1,25 @@
+<main class="start">
+  <p class="start__kicker">Kartenfarben-Duell</p>
+  <h1 class="start__title">tres</h1>
+  <p class="start__intro">
+    Lege eine Karte, die in Farbe oder Zahl passt. Sonderkarten drehen die Runde, zwingen zum Ziehen oder
+    überspringen Gegner. Wer zuerst keine Karten mehr hat, gewinnt.
+  </p>
+
+  <fieldset class="bots">
+    <legend>Wie viele Bots spielen mit?</legend>
+    @for (count of choices; track count) {
+      <button
+        type="button"
+        class="bots__choice"
+        [class.is-selected]="selected() === count"
+        [attr.aria-pressed]="selected() === count"
+        (click)="choose(count)"
+      >
+        {{ count }} {{ count === 1 ? 'Bot' : 'Bots' }}
+      </button>
+    }
+  </fieldset>
+
+  <button type="button" class="start__button" (click)="begin()">Spiel starten</button>
+</main>

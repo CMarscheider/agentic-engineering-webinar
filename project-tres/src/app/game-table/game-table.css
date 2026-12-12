@@ -1,0 +1,383 @@
+.table {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  padding: 16px 16px 48px;
+}
+
+.table__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--line);
+}
+
+.rules-button {
+  padding: 10px 18px;
+  border: 2px solid var(--neon-blue);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--neon-blue);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.rules-button:hover {
+  background: var(--neon-blue);
+  color: var(--ink);
+}
+
+.turn {
+  margin: 0;
+  color: var(--neon-yellow);
+  font-size: 1.15rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.current-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 16px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+.current-color__symbol {
+  font-size: 1.1rem;
+}
+
+.color-red {
+  color: var(--neon-pink);
+}
+
+.color-yellow {
+  color: var(--neon-yellow);
+}
+
+.color-green {
+  color: var(--neon-green);
+}
+
+.color-blue {
+  color: var(--neon-blue);
+}
+
+.opponents {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  margin: 20px 0 8px;
+}
+
+.opponent {
+  flex: 1 1 180px;
+  max-width: 260px;
+  padding: 12px 16px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.opponent--active {
+  border-color: var(--neon-yellow);
+  box-shadow: 0 0 20px rgba(255, 225, 77, 0.35);
+}
+
+.opponent__name {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.opponent__count {
+  margin: 2px 0 10px;
+  color: var(--paper-dim);
+  font-size: 0.85rem;
+}
+
+.opponent__backs {
+  display: flex;
+  gap: 3px;
+  min-height: 46px;
+}
+
+.back {
+  width: 30px;
+  height: 44px;
+  border: 2px solid var(--neon-pink);
+  border-radius: 7px;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--surface-2),
+    var(--surface-2) 5px,
+    var(--pink-deep) 5px,
+    var(--pink-deep) 10px
+  );
+}
+
+.center {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  margin: 24px 0;
+}
+
+.pile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  text-align: center;
+}
+
+.pile__label {
+  color: var(--paper-dim);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.draw-button,
+.penalty-button,
+.end-turn-button,
+.result__primary,
+.result__secondary,
+.dialog__close {
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.draw-button {
+  background: var(--neon-blue);
+  color: var(--ink);
+  box-shadow: 0 5px 0 #1f7f9e;
+}
+
+.draw-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.penalty-button {
+  display: block;
+  margin: 0 auto 16px;
+  background: var(--neon-pink);
+  color: var(--ink);
+  box-shadow: 0 5px 0 var(--pink-deep);
+}
+
+.end-turn-button {
+  display: block;
+  margin: 0 auto 16px;
+  background: var(--neon-yellow);
+  color: var(--ink);
+  box-shadow: 0 5px 0 #8f7a00;
+}
+
+.penalty-info {
+  margin: 0 auto 12px;
+  max-width: 620px;
+  color: var(--neon-pink);
+  font-weight: 700;
+  text-align: center;
+}
+
+.hand {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 2px solid var(--line);
+}
+
+.result {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(4, 4, 12, 0.82);
+  backdrop-filter: blur(3px);
+}
+
+.result__box {
+  width: min(440px, 100%);
+  padding: 32px 24px;
+  border: 3px solid var(--neon-green);
+  border-radius: 22px;
+  background: var(--surface);
+  text-align: center;
+  box-shadow: 0 0 40px rgba(61, 255, 158, 0.4);
+}
+
+.result__kicker {
+  margin: 0;
+  color: var(--paper-dim);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.result__box h2 {
+  margin: 8px 0 24px;
+  color: var(--neon-green);
+  font-size: 1.8rem;
+}
+
+.result__primary {
+  display: block;
+  width: 100%;
+  margin-bottom: 10px;
+  background: var(--neon-green);
+  color: var(--ink);
+}
+
+.result__secondary {
+  display: block;
+  width: 100%;
+  border: 2px solid var(--paper);
+  background: transparent;
+  color: var(--paper);
+}
+
+.dialog {
+  width: min(560px, calc(100vw - 32px));
+  padding: 24px;
+  border: 3px solid var(--neon-yellow);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--paper);
+}
+
+.dialog::backdrop {
+  background: rgba(4, 4, 12, 0.75);
+}
+
+.dialog h2 {
+  margin: 0 0 16px;
+  color: var(--neon-yellow);
+}
+
+.rules-list {
+  margin: 0 0 20px;
+  padding-left: 20px;
+  line-height: 1.55;
+}
+
+.rules-list li + li {
+  margin-top: 8px;
+}
+
+.rules-list__note {
+  color: var(--neon-pink);
+  font-weight: 700;
+}
+
+.dialog__close {
+  display: block;
+  width: 100%;
+  background: var(--neon-yellow);
+  color: var(--ink);
+}
+
+.dialog--colors {
+  border-color: var(--neon-pink);
+}
+
+.dialog--colors h2 {
+  color: var(--neon-pink);
+}
+
+.color-choices {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.color-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 18px;
+  border: 0;
+  border-radius: 14px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.color-choice--red {
+  background: var(--neon-pink);
+}
+
+.color-choice--yellow {
+  background: var(--neon-yellow);
+}
+
+.color-choice--green {
+  background: var(--neon-green);
+}
+
+.color-choice--blue {
+  background: var(--neon-blue);
+}
+
+.rules-button:focus-visible,
+.draw-button:focus-visible,
+.penalty-button:focus-visible,
+.end-turn-button:focus-visible,
+.result__primary:focus-visible,
+.result__secondary:focus-visible,
+.dialog__close:focus-visible,
+.color-choice:focus-visible {
+  outline: 4px solid var(--paper);
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .table {
+    padding: 10px 10px 36px;
+  }
+
+  .table__bar {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .opponents {
+    gap: 10px;
+  }
+
+  .opponent {
+    flex-basis: 140px;
+    padding: 10px 12px;
+  }
+
+  .center {
+    gap: 18px;
+    margin: 18px 0;
+  }
+}

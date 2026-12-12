@@ -1,0 +1,19 @@
+@if (static()) {
+  <div class="card" [class]="'card ' + classes()" [attr.aria-label]="label()">
+    <span class="card__corner" aria-hidden="true">{{ corner() }}</span>
+    <span class="card__main" aria-hidden="true">{{ main() }}</span>
+    <span class="card__sub" aria-hidden="true">{{ sublabel() }}</span>
+  </div>
+} @else {
+  <button
+    type="button"
+    [class]="'card ' + classes()"
+    [disabled]="!playable()"
+    [attr.aria-label]="label()"
+    (click)="selected.emit()"
+  >
+    <span class="card__corner" aria-hidden="true">{{ corner() }}</span>
+    <span class="card__main" aria-hidden="true">{{ main() }}</span>
+    <span class="card__sub" aria-hidden="true">{{ sublabel() }}</span>
+  </button>
+}

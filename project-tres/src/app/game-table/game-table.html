@@ -1,0 +1,118 @@
+<section class="table" aria-label="Spieltisch">
+  <header class="table__bar">
+    <button class="rules-button" type="button" (click)="openRules()">Regeln</button>
+    <p class="turn" aria-live="polite">{{ statusText() }}</p>
+    <p class="current-color">
+      <span [class]="'current-color__symbol color-' + state().currentColor" aria-hidden="true">
+        {{ currentColorSymbol() }}
+      </span>
+      <span>{{ currentColorLabel() }}</span>
+    </p>
+  </header>
+
+  <section class="opponents" aria-label="Gegner">
+    @for (player of opponents(); track player.id) {
+      <article class="opponent" [class.opponent--active]="isActive(player.id)">
+        <h2 class="opponent__name">{{ player.name }}</h2>
+        <p class="opponent__count">{{ player.hand.length }} Karten</p>
+        <div class="opponent__backs" aria-hidden="true">
+          @for (back of backs(player.hand.length); track $index) {
+            <span class="back"></span>
+          }
+        </div>
+      </article>
+    }
+  </section>
+
+  <section class="center">
+    <figure class="pile">
+      <figcaption class="pile__label">Ablage</figcaption>
+      <app-playing-card [card]="top()" [static]="true" />
+    </figure>
+
+    <div class="pile pile--draw">
+      <span class="pile__label">Nachziehstapel: {{ state().drawPile.length }}</span>
+      <button class="draw-button" type="button" [disabled]="!canDraw()" (click)="draw.emit()">
+        Karte ziehen
+      </button>
+    </div>
+  </section>
+
+  @if (hasPenalty()) {
+    <p class="penalty-info" aria-live="polite">
+      Offene Strafe: {{ state().pendingPenalty }} Karten — lege eine gleich hohe oder höhere Draw-Karte
+      oder nimm die Strafe auf.
+    </p>
+    @if (humanTurn()) {
+      <button class="penalty-button" type="button" (click)="takePenalty.emit()">{{ penaltyLabel() }}</button>
+    }
+  }
+
+  @if (state().drawnCardId !== null && humanTurn()) {
+    <button class="end-turn-button" type="button" (click)="endTurn.emit()">Zug beenden</button>
+  }
+
+  <section class="hand" aria-label="Deine Hand">
+    @for (card of human().hand; track card.id) {
+      <app-playing-card
+        [card]="card"
+        [playable]="playableIds().has(card.id)"
+        (selected)="selectCard(card)"
+      />
+    }
+  </section>
+
+  @if (state().status === 'finished') {
+    <div class="result" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <div class="result__box">
+        <p class="result__kicker">Runde beendet</p>
+        <h2 id="result-title">{{ winnerName() === 'Du' ? 'Du hast gewonnen!' : winnerName() + ' gewinnt!' }}</h2>
+        <button class="result__primary" type="button" autofocus (click)="newRound.emit()">
+          Neue Runde
+        </button>
+        <button class="result__secondary" type="button" (click)="toStart.emit()">
+          Zum Startbildschirm
+        </button>
+      </div>
+    </div>
+  }
+</section>
+
+<dialog #rulesDialog class="dialog" aria-labelledby="rules-title">
+  <h2 id="rules-title">So spielt tres</h2>
+  <ul class="rules-list">
+    <li><strong>Ziel:</strong> Wer zuerst keine Handkarten mehr hat, gewinnt die Runde.</li>
+    <li>
+      Lege eine Karte mit gleicher <strong>Farbe</strong>, gleicher <strong>Zahl</strong> oder gleichem
+      <strong>Symbol</strong>.
+    </li>
+    <li><strong>Wild</strong> und <strong>Wild +4</strong>: Du wählst die neue Farbe frei.</li>
+    <li>
+      <strong>⊘ Aussetzen</strong> überspringt den nächsten Zug, <strong>⇄ Drehen</strong> ändert die
+      Richtung.
+    </li>
+    <li>
+      <strong>+2</strong> und <strong>+4</strong> geben Strafkarten weiter. Du kannst mit einer gleich
+      hohen oder höheren Draw-Karte stapeln — oder die Strafe aufnehmen und aussetzen.
+    </li>
+    <li>Ziehen darfst du nur, wenn keine Karte passt. Passt die gezogene Karte, kannst du sie sofort legen.</li>
+    <li class="rules-list__note">Das Spiel läuft weiter, während dieses Fenster offen ist.</li>
+  </ul>
+  <button class="dialog__close" type="button" (click)="closeRules()">Schließen</button>
+</dialog>
+
+<dialog #colorDialog class="dialog dialog--colors" aria-labelledby="color-title" (close)="cancelColor()">
+  <h2 id="color-title">Farbe wählen</h2>
+  <div class="color-choices">
+    @for (color of colors; track color) {
+      <button
+        type="button"
+        [class]="'color-choice color-choice--' + color"
+        (click)="chooseColor(color)"
+      >
+        <span aria-hidden="true">{{ colorSymbol[color] }}</span>
+        {{ colorLabel[color] }}
+      </button>
+    }
+  </div>
+</dialog>
