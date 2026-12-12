@@ -35,6 +35,7 @@ export const DOOR_COUNT = 24;
 export const FINALE_DAY = 24;
 export const ORDER_KEY = "adventskalender.order";
 export const PROGRESS_KEY = "adventskalender.progress";
+export const DATE_LOCK_KEY = "adventskalender.datelock";
 export const PROGRESS_VERSION = 1;
 /** Epic 1 stored a plain list under this key. It is discarded, not migrated. */
 const LEGACY_SOLVED_KEY = "adventskalender.solved";
@@ -62,12 +63,23 @@ export function createMemoryStorage(): KeyValueStorage {
 
 /**
  * Highest door that may be opened on the given date (local time).
+ * With the date rule disabled, every door is date-available.
  * Outside December: 0. December 1 to 24: the day of the month. December 25 to 31: all doors.
  */
-export function availableUpTo(today: Date): number {
+export function availableUpTo(today: Date, dateLockEnabled = true): number {
+  if (!dateLockEnabled) return DOOR_COUNT;
   const DECEMBER = 11;
   if (today.getMonth() !== DECEMBER) return 0;
   return Math.min(today.getDate(), DOOR_COUNT);
+}
+
+/** The date rule is on unless the user turned it off. Unknown values fall back to on. */
+export function loadDateLock(storage: KeyValueStorage): boolean {
+  return storage.getItem(DATE_LOCK_KEY) !== "off";
+}
+
+export function saveDateLock(storage: KeyValueStorage, enabled: boolean): void {
+  storage.setItem(DATE_LOCK_KEY, enabled ? "on" : "off");
 }
 
 /**

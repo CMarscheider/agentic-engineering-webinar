@@ -34,3 +34,10 @@
 - Start- und Projekt-Doku (`README.md`) mit Ablauf, Aufbau und bewussten Grenzen ergänzt
 - Akzeptanzkriterien geprüft; Farbkontraste (WCAG AA) und Tastaturbedienung verifiziert
 - Alle Tests und der Produktions-Build laufen durch
+
+## 2026-12-12 (Datumsregel-Schalter)
+
+- Schalter „Datumsregel aktiv" im Kopfbereich hinzugefügt
+- Ausgeschaltet sind alle Türchen unabhängig vom Datum der Reihe nach spielbar; die Reihenfolge bleibt bestehen
+- Einstellung wird gespeichert und zwischen offenen Tabs abgeglichen
+- Entscheidung in ADR 0003 dokumentiert
