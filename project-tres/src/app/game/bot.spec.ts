@@ -26,7 +26,7 @@ function makeState(overrides: Partial<GameState> = {}): GameState {
     direction: 1,
     pendingPenalty: 0,
     drawnCardId: null,
-    tresPending: false,
+    tresOpen: [],
     tresCalled: [],
     status: "playing",
     winnerIndex: null,

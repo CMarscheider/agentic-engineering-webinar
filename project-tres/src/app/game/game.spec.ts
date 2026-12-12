@@ -41,7 +41,7 @@ function makeState(overrides: Partial<GameState> = {}): GameState {
     drawnCardId: null,
     status: "playing",
     winnerIndex: null,
-    tresPending: false,
+    tresOpen: [],
     tresCalled: [],
     ...overrides,
   };
@@ -85,7 +85,7 @@ describe("createGame", () => {
     expect(state.direction).toBe(1);
     expect(state.pendingPenalty).toBe(0);
     expect(state.status).toBe("playing");
-    expect(state.tresPending).toBe(false);
+    expect(state.tresOpen).toEqual([]);
     expect(state.tresCalled).toEqual([]);
   });
 
@@ -383,7 +383,7 @@ describe("round end", () => {
     expect(next.status).toBe("finished");
     expect(next.pendingPenalty).toBe(0);
     expect(next.winnerIndex).toBe(0);
-    expect(next.tresPending).toBe(false);
+    expect(next.tresOpen).toEqual([]);
   });
 });
 
@@ -397,7 +397,7 @@ describe("tres call", () => {
     });
     const next = playCard(state, "seven");
     expect(next.players[0].hand).toHaveLength(1);
-    expect(next.tresPending).toBe(true);
+    expect(next.tresOpen).toContain(0);
     expect(next.tresCalled).not.toContain(0);
   });
 
@@ -411,17 +411,17 @@ describe("tres call", () => {
     });
     const next = playCard(state, "seven");
     expect(next.players[1].hand).toHaveLength(1);
-    expect(next.tresPending).toBe(false);
+    expect(next.tresOpen).toEqual([]);
     expect(next.tresCalled).toContain(1);
   });
 
   it("clears the pending call when the human calls tres", () => {
     const pending = makeState({
       players: [makePlayer([card("blue", "blue", "number", 2)]), makePlayer([], "bot")],
-      tresPending: true,
+      tresOpen: [0],
     });
     const next = callTres(pending);
-    expect(next.tresPending).toBe(false);
+    expect(next.tresOpen).toEqual([]);
     expect(next.tresCalled).toContain(0);
   });
 
@@ -433,11 +433,11 @@ describe("tres call", () => {
     const pending = makeState({
       players: [makePlayer([card("blue", "blue", "number", 2)]), makePlayer([], "bot")],
       drawPile: [card("a", "red", "number", 1), card("b", "green", "number", 2)],
-      tresPending: true,
+      tresOpen: [0],
     });
-    const next = applyTresPenalty(pending, seeded(5));
+    const next = applyTresPenalty(pending, 0, seeded(5));
     expect(next.players[0].hand).toHaveLength(3);
-    expect(next.tresPending).toBe(false);
+    expect(next.tresOpen).toEqual([]);
     expect(next.tresCalled).not.toContain(0);
   });
 
@@ -445,7 +445,7 @@ describe("tres call", () => {
     const pending = makeState({
       players: [makePlayer([card("blue", "blue", "number", 2)]), makePlayer([], "bot")],
       drawPile: [card("a", "red", "number", 1)],
-      tresPending: true,
+      tresOpen: [0],
     });
     expect(applyTresPenalty(pending).players[0].hand).toHaveLength(2);
   });
@@ -462,12 +462,55 @@ describe("tres call", () => {
       players: [makePlayer([card("blue", "blue", "number", 2)]), makePlayer([], "bot")],
       drawPile: [card("a", "red", "number", 1), card("b", "green", "number", 2)],
       pendingPenalty: 2,
-      tresPending: true,
+      tresOpen: [0],
       tresCalled: [0],
     });
     const next = takePenalty(state, seeded(6));
     expect(next.players[0].hand).toHaveLength(3);
-    expect(next.tresPending).toBe(false);
+    expect(next.tresOpen).toEqual([]);
     expect(next.tresCalled).not.toContain(0);
+  });
+});
+
+describe("tres windows for multiple humans", () => {
+  it("opens a window for whichever human plays down to one card", () => {
+    const state = makeState({
+      players: [
+        makePlayer([]),
+        makePlayer([card("seven", "red", "number", 7), card("blue", "blue", "number", 2)]),
+      ],
+      currentPlayerIndex: 1,
+    });
+    const next = playCard(state, "seven");
+    expect(next.tresOpen).toContain(1);
+    expect(next.tresCalled).toEqual([]);
+  });
+
+  it("lets each human close only their own window", () => {
+    const state = makeState({
+      players: [
+        makePlayer([card("blue", "blue", "number", 2)]),
+        makePlayer([card("green", "green", "number", 3)]),
+      ],
+      tresOpen: [0, 1],
+    });
+    const next = callTres(state, 1);
+    expect(next.tresOpen).toEqual([0]);
+    expect(next.tresCalled).toEqual([1]);
+  });
+
+  it("applies the penalty to the player whose window expired", () => {
+    const state = makeState({
+      players: [
+        makePlayer([card("blue", "blue", "number", 2)]),
+        makePlayer([card("green", "green", "number", 3)]),
+      ],
+      drawPile: [card("a", "red", "number", 1), card("b", "red", "number", 2)],
+      tresOpen: [0, 1],
+    });
+    const next = applyTresPenalty(state, 1, seeded(7));
+    expect(next.players[1].hand).toHaveLength(3);
+    expect(next.players[0].hand).toHaveLength(1);
+    expect(next.tresOpen).toEqual([0]);
   });
 });

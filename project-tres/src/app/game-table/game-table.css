@@ -42,6 +42,17 @@
   letter-spacing: 0.02em;
 }
 
+.auto-play-note {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border: 2px solid var(--neon-blue);
+  border-radius: 12px;
+  background: rgba(77, 216, 255, 0.1);
+  color: var(--neon-blue);
+  font-weight: 700;
+  text-align: center;
+}
+
 .current-color {
   display: inline-flex;
   align-items: center;

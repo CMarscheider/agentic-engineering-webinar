@@ -1,0 +1,193 @@
+@if (!rooms.configured) {
+  <main class="mp mp--narrow">
+    <p class="mp__kicker">Mehrspieler</p>
+    <h1 class="mp__title">tres</h1>
+    <p class="mp__lead">
+      Mehrspieler ist noch nicht eingerichtet. Setze <code>SUPABASE_URL</code> und
+      <code>SUPABASE_ANON_KEY</code> (GitHub-Repository-Variablen bzw. lokale Umgebung) und baue die App
+      erneut.
+    </p>
+    <button type="button" class="mp__ghost" (click)="goToMenu()">Zum Startbildschirm</button>
+  </main>
+} @else {
+  @switch (rooms.step()) {
+    @case ('entry') {
+      <main class="mp">
+        <p class="mp__kicker">Mehrspieler</p>
+        <h1 class="mp__title">tres</h1>
+        <p class="mp__lead">
+          2 bis 4 Plätze, ein Code, eine Runde. Freie Plätze füllt der Host beim Start mit Bots.
+        </p>
+
+        @if (rooms.savedCode(); as saved) {
+          <section class="mp-card mp-card--resume">
+            <h2>Letzten Raum fortsetzen</h2>
+            <p class="mp-card__hint">Raum-Code {{ saved }}</p>
+            <button type="button" class="mp__primary" [disabled]="rooms.busy()" (click)="resumeRoom()">
+              Fortsetzen
+            </button>
+          </section>
+        }
+
+        <section class="mp-card">
+          <label class="mp-field">
+            <span>Dein Name</span>
+            <input
+              type="text"
+              maxlength="20"
+              autocomplete="nickname"
+              placeholder="z. B. Alex"
+              [ngModel]="name()"
+              (ngModelChange)="name.set($event)"
+            />
+          </label>
+
+          <div class="mp-actions">
+            <button type="button" class="mp__primary" [disabled]="rooms.busy()" (click)="createRoom()">
+              Raum erstellen
+            </button>
+            <span class="mp-actions__or">oder</span>
+            <input
+              class="mp-code-input"
+              type="text"
+              inputmode="numeric"
+              maxlength="6"
+              placeholder="000000"
+              aria-label="Raum-Code"
+              [ngModel]="code()"
+              (ngModelChange)="code.set($event)"
+            />
+            <button type="button" class="mp__secondary" [disabled]="rooms.busy()" (click)="joinRoom()">
+              Beitreten
+            </button>
+          </div>
+        </section>
+
+        @if (rooms.error(); as error) {
+          <p class="mp-error" role="alert">{{ error }}</p>
+        }
+
+        <button type="button" class="mp__ghost" (click)="goToMenu()">Zum Startbildschirm</button>
+      </main>
+    }
+
+    @case ('lobby') {
+      <main class="mp">
+        <header class="mp-head">
+          <div>
+            <p class="mp__kicker">Lobby</p>
+            <h1 class="mp__title mp__title--small">tres</h1>
+          </div>
+          <button type="button" class="mp__ghost" (click)="leaveRoom()">Raum verlassen</button>
+        </header>
+
+        <section class="mp-code" aria-label="Raum-Code">
+          <p class="mp-code__label">Raum-Code</p>
+          <p class="mp-code__value">{{ rooms.room()?.code }}</p>
+          <button type="button" class="mp__secondary" (click)="copyCode()">
+            {{ copied() ? 'Kopiert!' : 'Code kopieren' }}
+          </button>
+        </section>
+
+        <ol class="seats">
+          @for (player of seats(); track $index; let seat = $index) {
+            <li class="seat" [class.seat--occupied]="player">
+              <span class="seat__number">Platz {{ seat + 1 }}</span>
+              @if (player) {
+                <span class="seat__name">
+                  {{ player.name }}
+                  @if (isSelf(player)) {
+                    <span class="seat__self">(Du)</span>
+                  }
+                </span>
+                <span class="seat__kind">{{ player.kind === 'bot' ? 'Bot' : 'Mensch' }}</span>
+                @if (player.auto_play) {
+                  <span class="seat__badge">Bot spielt</span>
+                }
+                @if (rooms.isHost() && !isSelf(player)) {
+                  <button type="button" class="seat__action" (click)="remove(player)">Entfernen</button>
+                }
+              } @else {
+                <span class="seat__name seat__name--empty">frei</span>
+                @if (rooms.isHost()) {
+                  <button type="button" class="seat__action" (click)="addBot()">Bot hinzufügen</button>
+                }
+              }
+            </li>
+          }
+        </ol>
+
+        <div class="mp-footer">
+          @if (rooms.isHost()) {
+            <p class="mp-card__hint">
+              Belegt: {{ joinedCount() }} von 4. Beim Start werden freie Plätze mit Bots gefüllt.
+            </p>
+            <button type="button" class="mp__primary" [disabled]="!canStart()" (click)="start()">
+              Spiel starten
+            </button>
+          } @else {
+            <p class="mp-wait" role="status">Warte auf den Host …</p>
+          }
+        </div>
+
+        @if (rooms.error(); as error) {
+          <p class="mp-error" role="alert">{{ error }}</p>
+        }
+      </main>
+    }
+
+    @case ('game') {
+      @if (rooms.view(); as view) {
+        <app-game-table
+          [view]="view"
+          (playCard)="play($event.cardId, $event.color)"
+          (draw)="draw()"
+          (takePenalty)="takePenalty()"
+          (endTurn)="endTurn()"
+          (callTres)="callTres()"
+          (newRound)="newRound()"
+          (toStart)="leaveRoom()"
+        />
+
+        @if (rooms.isHost()) {
+          <aside class="host-panel" aria-label="Host-Werkzeuge">
+            <p class="host-panel__title">Host · Raum {{ rooms.room()?.code }}</p>
+            @for (player of rooms.autoPlayedPlayers(); track player.id) {
+              <button type="button" class="host-panel__button" (click)="giveBack(player)">
+                {{ player.name }} wieder selbst spielen
+              </button>
+            }
+            @for (player of rooms.stalePlayers(); track player.id) {
+              <button type="button" class="host-panel__button" (click)="takeOver(player)">
+                Bot übernimmt für {{ player.name }}
+              </button>
+            }
+            @if (rooms.autoPlayedPlayers().length === 0 && rooms.stalePlayers().length === 0) {
+              <p class="host-panel__hint">Alle Plätze sind verbunden.</p>
+            }
+            <button type="button" class="host-panel__button host-panel__button--danger" (click)="leaveRoom()">
+              Raum beenden
+            </button>
+          </aside>
+        }
+      } @else {
+        <main class="mp mp--narrow">
+          <p class="mp-wait" role="status">Spiel wird geladen …</p>
+        </main>
+      }
+
+      @if (rooms.error(); as error) {
+        <p class="mp-error mp-error--floating" role="alert">{{ error }}</p>
+      }
+    }
+
+    @case ('ended') {
+      <main class="mp mp--narrow">
+        <p class="mp__kicker">Mehrspieler</p>
+        <h1 class="mp__title">tres</h1>
+        <p class="mp__lead">{{ rooms.endedMessage() ?? 'Der Raum ist beendet.' }}</p>
+        <button type="button" class="mp__primary" (click)="backToMenu()">Zurück zum Start</button>
+      </main>
+    }
+  }
+}

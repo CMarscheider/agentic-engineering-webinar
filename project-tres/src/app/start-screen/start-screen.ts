@@ -7,6 +7,7 @@ import { Component, output, signal } from '@angular/core';
 })
 export class StartScreen {
   readonly start = output<number>();
+  readonly multiplayer = output<void>();
 
   protected readonly choices = [1, 2, 3];
   protected readonly selected = signal(2);
@@ -17,5 +18,9 @@ export class StartScreen {
 
   protected begin(): void {
     this.start.emit(this.selected());
+  }
+
+  protected openMultiplayer(): void {
+    this.multiplayer.emit();
   }
 }

@@ -1,16 +1,24 @@
 <p class="visually-hidden" aria-live="assertive">{{ announcement() }}</p>
 
-@if (state(); as game) {
-  <app-game-table
-    [state]="game"
-    (playCard)="play($event.cardId, $event.color)"
-    (draw)="draw()"
-    (takePenalty)="takePenalty()"
-    (endTurn)="endTurn()"
-    (callTres)="callTres()"
-    (newRound)="newRound()"
-    (toStart)="toStart()"
-  />
-} @else {
-  <app-start-screen (start)="start($event)" />
+@switch (mode()) {
+  @case ('single') {
+    @if (view(); as table) {
+      <app-game-table
+        [view]="table"
+        (playCard)="play($event.cardId, $event.color)"
+        (draw)="draw()"
+        (takePenalty)="takePenalty()"
+        (endTurn)="endTurn()"
+        (callTres)="callTres()"
+        (newRound)="newRound()"
+        (toStart)="toMenu()"
+      />
+    }
+  }
+  @case ('multi') {
+    <app-multiplayer (exit)="toMenu()" />
+  }
+  @default {
+    <app-start-screen (start)="startSingle($event)" (multiplayer)="openMultiplayer()" />
+  }
 }

@@ -1,6 +1,6 @@
 import { Component, ElementRef, computed, effect, input, output, signal, viewChild } from '@angular/core';
 import { COLOR_LABEL, COLOR_SYMBOL, COLORS, type Card, type CardColor } from '../game/cards';
-import { canDraw as engineCanDraw, playableCards, topCard, type GameState } from '../game/game';
+import { selfPlayer, type TablePlayerView, type TableView } from '../game/tableView';
 import { PlayingCard } from '../playing-card/playing-card';
 
 @Component({
@@ -10,7 +10,7 @@ import { PlayingCard } from '../playing-card/playing-card';
   styleUrl: './game-table.css',
 })
 export class GameTable {
-  readonly state = input.required<GameState>();
+  readonly view = input.required<TableView>();
 
   readonly playCard = output<{ cardId: string; color?: CardColor }>();
   readonly draw = output<void>();
@@ -34,7 +34,7 @@ export class GameTable {
 
   constructor() {
     effect(() => {
-      const finished = this.state().status === 'finished';
+      const finished = this.view().status === 'finished';
       const dialog = this.resultDialog()?.nativeElement;
       if (dialog) {
         if (finished && !dialog.open) dialog.showModal();
@@ -43,7 +43,7 @@ export class GameTable {
     });
 
     effect(() => {
-      const pending = this.state().tresPending;
+      const pending = this.view().tresOpen;
 
       if (pending) {
         this.previousTresPending = true;
@@ -60,47 +60,40 @@ export class GameTable {
     });
   }
 
-  protected readonly human = computed(() => this.state().players[0]);
-  protected readonly opponents = computed(() => this.state().players.slice(1));
-  protected readonly top = computed(() => topCard(this.state()));
-  protected readonly tresPending = computed(() => this.state().status === 'playing' && this.state().tresPending);
-  protected readonly humanTurn = computed(
-    () =>
-      this.state().status === 'playing' &&
-      !this.state().tresPending &&
-      this.state().players[this.state().currentPlayerIndex].kind === 'human',
-  );
-  protected readonly playableIds = computed(
-    () => new Set(this.humanTurn() ? playableCards(this.state(), 0).map((card) => card.id) : []),
-  );
-  protected readonly canDraw = computed(() => this.humanTurn() && engineCanDraw(this.state()));
-  protected readonly currentColorLabel = computed(() => COLOR_LABEL[this.state().currentColor]);
-  protected readonly currentColorSymbol = computed(() => COLOR_SYMBOL[this.state().currentColor]);
-  protected readonly hasPenalty = computed(() => this.state().pendingPenalty > 0);
+  protected readonly self = computed(() => selfPlayer(this.view()));
+  protected readonly opponents = computed(() => this.view().players.filter((player) => !player.isSelf));
+  protected readonly top = computed(() => this.view().topCard);
+  protected readonly tresPending = computed(() => this.view().status === 'playing' && this.view().tresOpen);
+  protected readonly humanTurn = computed(() => this.view().selfTurn);
+  protected readonly playableIds = computed(() => new Set(this.view().playableIds));
+  protected readonly canDraw = computed(() => this.view().canDraw);
+  protected readonly currentColorLabel = computed(() => COLOR_LABEL[this.view().currentColor]);
+  protected readonly currentColorSymbol = computed(() => COLOR_SYMBOL[this.view().currentColor]);
+  protected readonly hasPenalty = computed(() => this.view().pendingPenalty > 0);
   protected readonly penaltyLabel = computed(
-    () => `Strafe aufnehmen (${this.state().pendingPenalty} Karten)`,
+    () => `Strafe aufnehmen (${this.view().pendingPenalty} Karten)`,
   );
-  protected readonly winnerName = computed(() => {
-    const state = this.state();
-    if (state.winnerIndex === null) return '';
-    return state.winnerIndex === 0 ? 'Du' : state.players[state.winnerIndex].name;
-  });
+  protected readonly winnerName = computed(() => this.view().winnerName);
+  protected readonly showNewRound = computed(() => this.view().resultActions !== 'guest');
+  protected readonly currentPlayer = computed(() =>
+    this.view().players.find((player) => player.id === this.view().currentPlayerId),
+  );
   protected readonly statusText = computed(() => {
-    const state = this.state();
-    if (state.status === 'finished') {
-      return this.winnerName() === 'Du' ? 'Du hast gewonnen!' : `${this.winnerName()} gewinnt!`;
+    const view = this.view();
+    if (view.status === 'finished') {
+      return view.winnerIsSelf ? 'Du hast gewonnen!' : `${view.winnerName} gewinnt!`;
     }
-    if (state.tresPending) return 'Tres! rufen — sonst 2 Strafkarten';
-    const player = state.players[state.currentPlayerIndex];
-    return player.kind === 'human' ? 'Du bist dran' : `${player.name} ist dran`;
+    if (view.tresOpen) return 'Tres! rufen — sonst 2 Strafkarten';
+    if (view.autoPlayed) return 'Der Host spielt für deinen Platz';
+    return view.selfTurn ? 'Du bist dran' : `${this.currentPlayer()?.name ?? ''} ist dran`;
   });
 
-  protected tresCalled(playerIndex: number): boolean {
-    return this.state().tresCalled.includes(playerIndex);
+  protected tresCalled(playerId: string): boolean {
+    return this.view().tresCalledIds.includes(playerId);
   }
 
-  protected isActive(playerId: string): boolean {
-    return this.state().players[this.state().currentPlayerIndex].id === playerId;
+  protected isActive(player: TablePlayerView): boolean {
+    return this.view().currentPlayerId === player.id;
   }
 
   protected backs(count: number): number[] {

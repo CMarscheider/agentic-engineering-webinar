@@ -5,25 +5,31 @@
     </button>
     <p class="turn" aria-live="polite">{{ statusText() }}</p>
     <p class="current-color">
-      <span [class]="'current-color__symbol color-' + state().currentColor" aria-hidden="true">
+      <span [class]="'current-color__symbol color-' + view().currentColor" aria-hidden="true">
         {{ currentColorSymbol() }}
       </span>
       <span>{{ currentColorLabel() }}</span>
     </p>
   </header>
 
-  <section class="opponents" aria-label="Gegner">
-    @for (player of opponents(); track player.id; let i = $index) {
-      <article class="opponent" [class.opponent--active]="isActive(player.id)">
+  @if (view().autoPlayed) {
+    <p class="auto-play-note" role="status">
+      Der Host spielt für deinen Platz. Bitte den Host, dir den Platz zurückzugeben.
+    </p>
+  }
+
+  <section class="opponents" aria-label="Mitspieler">
+    @for (player of opponents(); track player.id) {
+      <article class="opponent" [class.opponent--active]="isActive(player)">
         <div class="opponent__top">
           <h2 class="opponent__name">{{ player.name }}</h2>
-          @if (tresCalled(i + 1)) {
+          @if (tresCalled(player.id)) {
             <span class="tres-badge">TRES!</span>
           }
         </div>
-        <p class="opponent__count">{{ player.hand.length }} Karten</p>
+        <p class="opponent__count">{{ player.handCount }} Karten</p>
         <div class="opponent__backs" aria-hidden="true">
-          @for (back of backs(player.hand.length); track $index) {
+          @for (back of backs(player.handCount); track $index) {
             <span class="back"></span>
           }
         </div>
@@ -38,7 +44,7 @@
     </figure>
 
     <div class="pile pile--draw">
-      <span class="pile__label">Nachziehstapel: {{ state().drawPile.length }}</span>
+      <span class="pile__label">Nachziehstapel: {{ view().drawPileCount }}</span>
       <button class="draw-button" type="button" [disabled]="!canDraw()" (click)="draw.emit()">
         Karte ziehen
       </button>
@@ -47,7 +53,7 @@
 
   @if (hasPenalty()) {
     <p class="penalty-info" aria-live="polite">
-      Offene Strafe: {{ state().pendingPenalty }} Karten — lege eine gleich hohe oder höhere Draw-Karte
+      Offene Strafe: {{ view().pendingPenalty }} Karten — lege eine gleich hohe oder höhere Draw-Karte
       oder nimm die Strafe auf.
     </p>
     @if (humanTurn()) {
@@ -55,7 +61,7 @@
     }
   }
 
-  @if (state().drawnCardId !== null && humanTurn()) {
+  @if (view().drawnCardId !== null && humanTurn()) {
     <button class="end-turn-button" type="button" (click)="endTurn.emit()">Zug beenden</button>
   }
 
@@ -72,11 +78,11 @@
   <section #handSection class="hand" aria-label="Deine Hand" tabindex="-1">
     <div class="hand__header">
       <h2 class="hand__title">Deine Hand</h2>
-      @if (tresCalled(0)) {
+      @if (self() && tresCalled(self()!.id)) {
         <span class="tres-badge">TRES!</span>
       }
     </div>
-    @for (card of human().hand; track card.id) {
+    @for (card of self()?.hand ?? []; track card.id) {
       <app-playing-card
         [card]="card"
         [playable]="playableIds().has(card.id)"
@@ -85,7 +91,7 @@
     }
   </section>
 
-  @if (state().status === 'finished') {
+  @if (view().status === 'finished') {
     <dialog
       #resultDialog
       class="result"
@@ -94,13 +100,23 @@
     >
       <div class="result__box">
         <p class="result__kicker">Runde beendet</p>
-        <h2 id="result-title">{{ winnerName() === 'Du' ? 'Du hast gewonnen!' : winnerName() + ' gewinnt!' }}</h2>
-        <button class="result__primary" type="button" autofocus (click)="newRound.emit()">
-          Neue Runde
-        </button>
-        <button class="result__secondary" type="button" (click)="toStart.emit()">
-          Zum Startbildschirm
-        </button>
+        <h2 id="result-title">
+          {{ view().winnerIsSelf ? 'Du hast gewonnen!' : winnerName() + ' gewinnt!' }}
+        </h2>
+
+        @if (view().resultActions === 'guest') {
+          <p class="result__note">Warte auf den Host, wenn ihr eine neue Runde spielen wollt.</p>
+          <button class="result__secondary" type="button" autofocus (click)="toStart.emit()">
+            Raum verlassen
+          </button>
+        } @else {
+          <button class="result__primary" type="button" autofocus (click)="newRound.emit()">
+            Neue Runde
+          </button>
+          <button class="result__secondary" type="button" (click)="toStart.emit()">
+            {{ view().resultActions === 'host' ? 'Raum verlassen' : 'Zum Startbildschirm' }}
+          </button>
+        }
       </div>
     </dialog>
   }

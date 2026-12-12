@@ -89,7 +89,33 @@
 }
 
 .bots__choice:focus-visible,
-.start__button:focus-visible {
+.start__button:focus-visible,
+.start__multi:focus-visible {
   outline: 4px solid var(--neon-yellow);
   outline-offset: 4px;
+}
+
+.start__divider {
+  margin: 22px 0 12px;
+  color: var(--paper-dim);
+  font-size: 0.9rem;
+}
+
+.start__multi {
+  padding: 14px 30px;
+  border: 3px solid var(--neon-blue);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--neon-blue);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.start__multi:hover {
+  background: var(--neon-blue);
+  color: var(--ink);
+  box-shadow: 0 0 24px rgba(77, 216, 255, 0.55);
 }

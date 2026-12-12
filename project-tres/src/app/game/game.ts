@@ -37,12 +37,18 @@ export interface GameState {
   pendingPenalty: number;
   /** Set right after drawing a fitting card: only this card may be played. */
   drawnCardId: string | null;
-  /** The human played down to one card and has not called "Tres!" yet. */
-  tresPending: boolean;
+  /** Player indexes with one card left whose tres window is still open. */
+  tresOpen: number[];
   /** Player indexes with one card left who already called "Tres!". */
   tresCalled: number[];
   status: GameStatus;
   winnerIndex: number | null;
+}
+
+export interface PlayerSetup {
+  id: string;
+  name: string;
+  kind: PlayerKind;
 }
 
 export interface CreateGameOptions {
@@ -59,10 +65,27 @@ export function createGame({ botCount, random = Math.random }: CreateGameOptions
     throw new Error(`botCount must be between ${MIN_BOTS} and ${MAX_BOTS}`);
   }
 
-  const players: Player[] = [{ id: "human", name: "Du", kind: "human", hand: [] }];
+  const setups: PlayerSetup[] = [{ id: "human", name: "Du", kind: "human" }];
   for (let index = 1; index <= botCount; index++) {
-    players.push({ id: `bot-${index}`, name: `Bot ${index}`, kind: "bot", hand: [] });
+    setups.push({ id: `bot-${index}`, name: `Bot ${index}`, kind: "bot" });
   }
+
+  return createGameWithPlayers(setups, random);
+}
+
+/** Creates a round for any mix of human and bot seats (used by multiplayer). */
+export function createGameWithPlayers(
+  setups: readonly PlayerSetup[],
+  random: Random = Math.random,
+): GameState {
+  if (setups.length < 2 || setups.length > 4) {
+    throw new Error("A round needs between 2 and 4 players");
+  }
+  if (setups.some((setup) => !setup.id || !setup.name)) {
+    throw new Error("Every player needs an id and a name");
+  }
+
+  const players: Player[] = setups.map((setup) => ({ ...setup, hand: [] }));
 
   let drawPile = shuffle(buildDeck(), random);
 
@@ -103,7 +126,7 @@ export function createGame({ botCount, random = Math.random }: CreateGameOptions
     direction: 1,
     pendingPenalty: 0,
     drawnCardId: null,
-    tresPending: false,
+    tresOpen: [],
     tresCalled: [],
     status: "playing",
     winnerIndex: null,
@@ -178,8 +201,11 @@ export function playCard(state: GameState, cardId: string, chosenColor?: CardCol
   next.drawnCardId = null;
 
   if (player.hand.length === 1) {
-    if (playerIndex === 0) next.tresPending = true;
-    else if (!next.tresCalled.includes(playerIndex)) next.tresCalled.push(playerIndex);
+    if (player.kind === "bot") {
+      if (!next.tresCalled.includes(playerIndex)) next.tresCalled.push(playerIndex);
+    } else if (!next.tresCalled.includes(playerIndex) && !next.tresOpen.includes(playerIndex)) {
+      next.tresOpen.push(playerIndex);
+    }
   } else {
     clearTresFor(next, playerIndex);
   }
@@ -188,7 +214,6 @@ export function playCard(state: GameState, cardId: string, chosenColor?: CardCol
     next.status = "finished";
     next.winnerIndex = playerIndex;
     next.pendingPenalty = 0;
-    next.tresPending = false;
     clearTresFor(next, playerIndex);
     return next;
   }
@@ -275,30 +300,36 @@ export function takePenalty(state: GameState, random: Random = Math.random): Gam
   return next;
 }
 
-/** The human confirms the call after playing their second-to-last card. */
-export function callTres(state: GameState): GameState {
-  if (!state.tresPending) throw new Error("There is no tres call pending");
+/** A human confirms the call during their own three-second window. */
+export function callTres(state: GameState, playerIndex = 0): GameState {
+  if (!state.tresOpen.includes(playerIndex)) {
+    throw new Error("There is no tres call pending for this player");
+  }
 
   const next = cloneState(state);
-  next.tresPending = false;
-  if (next.players[0].hand.length === 1 && !next.tresCalled.includes(0)) {
-    next.tresCalled.push(0);
+  next.tresOpen = next.tresOpen.filter((index) => index !== playerIndex);
+  if (next.players[playerIndex].hand.length === 1 && !next.tresCalled.includes(playerIndex)) {
+    next.tresCalled.push(playerIndex);
   }
   return next;
 }
 
-/** The window passed without a call: the human draws two penalty cards. */
-export function applyTresPenalty(state: GameState, random: Random = Math.random): GameState {
-  if (!state.tresPending) return state;
+/** The window passed without a call: that player draws two penalty cards. */
+export function applyTresPenalty(
+  state: GameState,
+  playerIndex = 0,
+  random: Random = Math.random,
+): GameState {
+  if (!state.tresOpen.includes(playerIndex)) return state;
 
   const next = cloneState(state);
   for (let index = 0; index < TRES_PENALTY; index++) {
     const card = drawOne(next, random);
     if (!card) break;
-    next.players[0].hand.push(card);
+    next.players[playerIndex].hand.push(card);
   }
 
-  next.tresPending = false;
+  next.tresOpen = next.tresOpen.filter((entry) => entry !== playerIndex);
   syncTres(next);
   return next;
 }
@@ -335,19 +366,23 @@ function cloneState(state: GameState): GameState {
     players: state.players.map((player) => ({ ...player, hand: [...player.hand] })),
     drawPile: [...state.drawPile],
     discardPile: [...state.discardPile],
+    tresOpen: [...state.tresOpen],
     tresCalled: [...state.tresCalled],
   };
 }
 
 /** A player with anything other than one card cannot be under a tres call. */
 function syncTres(state: GameState): void {
-  state.tresCalled = state.tresCalled.filter((index) => state.players[index]?.hand.length === 1);
-  if (state.players[0].hand.length !== 1) state.tresPending = false;
+  const stillAtOne = (index: number) => state.players[index]?.hand.length === 1;
+  state.tresCalled = state.tresCalled.filter(stillAtOne);
+  state.tresOpen = state.tresOpen.filter(
+    (index) => stillAtOne(index) && !state.tresCalled.includes(index),
+  );
 }
 
 function clearTresFor(state: GameState, playerIndex: number): void {
   state.tresCalled = state.tresCalled.filter((index) => index !== playerIndex);
-  if (playerIndex === 0) state.tresPending = false;
+  state.tresOpen = state.tresOpen.filter((index) => index !== playerIndex);
 }
 
 function assertPlaying(state: GameState): void {
