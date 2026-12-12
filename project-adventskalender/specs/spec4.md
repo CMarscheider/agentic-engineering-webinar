@@ -61,16 +61,22 @@ Was soll über die Epic-1-Lösung hinaus gelten?
 
 ## Beschlüsse
 
-_Noch keine – warten auf Antworten._
+1. **Verteilung (Q1 A):** 22 Türchen `mc`, Türchen 12 `text`, Türchen 18 `speedclick`.
+2. **speedclick (Q2 A):** 6 Geschenke erscheinen nacheinander, Klick in der angezeigten Reihenfolge innerhalb von 20 Sekunden. Zugängliche Alternative ohne Zeitlimit: Reihenfolge per Pfeiltasten und Enter.
+3. **Finale (Q3 A):** Bei gelöstem Türchen 24 erscheint ein Overlay mit CSS-Schneefall, fallenden Christbaumkugeln (SVG) und dem Gruß „Frohe Weihnachten“. Es wird einmal gezeigt, danach über den Button „Finale ansehen“ erreichbar. Keine Bilder, keine Smileys.
+4. **Persistenz (Q4 A):** Gespeicherte Daten erhalten eine Versionsnummer. Ungültige oder alte Daten werden beim Laden verworfen, ohne Absturz. Keine Migration.
+5. **Nicht in Epic 2:** Das Minigame `shooter` (Moorhuhn-Stil). Es wird als eigenes Epic geführt.
 
 ## Frontier / Nächste Runde
 
-- Hängt von Q1 ab: Texte und Antworten für die `text`-Aufgabe (Normalisierung: Groß- und Kleinschreibung sowie Leerzeichen egal).
-- Hängt von Q2 ab: Konkrete Zeitdauer und Gestaltung der Geschenke.
-- Stretch: Ob das Moorhuhn-Minigame `shooter` in Epic 2 dazugehört. Empfehlung: nein, eigenes Epic.
+Keine offenen Entscheidungen. Die Umsetzungsdetails legt der Agent in `/implement-spec` fest und dokumentiert sie im Changelog:
+- Inhalt der `text`-Aufgabe in Türchen 12 und Normalisierung (Groß- und Kleinschreibung sowie Leerzeichen egal).
+- Gestaltung der sechs Geschenke für `speedclick`.
+
+Bestätigung durch den Nutzer: erteilt (Antwort „alle Empfehlungen“).
 
 ## Änderungsprotokoll
 
 | Spec | Inhalt | Status |
 |------|--------|--------|
-| spec4.md | Grill-Runde 1 für Epic 2: Typen-Verteilung, speedclick, Finale, Persistenz | Fragen gestellt |
+| spec4.md | Grill-Runde 1 für Epic 2: Verteilung, speedclick, Finale, Persistenz, shooter ausgeschlossen | Abgeschlossen |
