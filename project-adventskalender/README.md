@@ -25,7 +25,7 @@ npm run build
 - Zusätzlich gilt die Datums-Regel: Im Dezember sind Türchen bis zum heutigen Tag freigeschaltet, ab dem 25. Dezember alle bis 24. Verpasste Tage lassen sich der Reihe nach nachholen. Außerhalb des Dezembers ist noch kein Türchen offen.
 - Über den Schalter „Datumsregel aktiv" im Kopfbereich lässt sich die Datums-Regel ausschalten. Dann sind alle Türchen unabhängig vom Datum der Reihe nach spielbar; die Einstellung bleibt im Browser gespeichert und wird zwischen offenen Tabs abgeglichen.
 - Aufgabentypen: 22 Multiple-Choice-Türchen, Türchen 12 ist eine Texteingabe (Groß-/Kleinschreibung und Leerzeichen egal), Türchen 18 eine Geschicklichkeitsaufgabe (6 Geschenke in Reihenfolge, mit 20 Sekunden Zeitlimit oder ohne Zeitlimit).
-- Nach jeder richtigen Antwort erscheint eine kleine Belohnung. Türchen 24 zeigt einmalig das Finale mit Schneefall und Christbaumkugeln; danach ist es über „Finale ansehen" erreichbar.
+- Nach jeder richtigen Antwort erscheint eine kleine Belohnung. Türchen 24 zeigt einmalig das bildschirmfüllende Finale mit Schneefall und Christbaumkugeln; danach ist es über „Finale ansehen" erreichbar.
 - Der Fortschritt wird im Browser gespeichert (versioniert) und zwischen offenen Tabs abgeglichen. Blockiert der Browser Website-Daten, funktioniert das Spiel trotzdem — dann ohne Speicherung über ein Neuladen hinweg.
 - „Fortschritt zurücksetzen" löscht den gespeicherten Stand.
 
