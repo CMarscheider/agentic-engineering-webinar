@@ -91,9 +91,28 @@
   box-shadow: 0 0 20px rgba(255, 225, 77, 0.35);
 }
 
+.opponent__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .opponent__name {
   margin: 0;
   font-size: 1rem;
+}
+
+.tres-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--neon-pink);
+  color: var(--ink);
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  animation: tres-badge-pulse 1.4s ease-in-out infinite;
 }
 
 .opponent__count {
@@ -197,6 +216,101 @@
   color: var(--neon-pink);
   font-weight: 700;
   text-align: center;
+}
+
+.tres-call {
+  max-width: 460px;
+  margin: 8px auto 20px;
+  padding: 18px;
+  border: 3px solid var(--neon-pink);
+  border-radius: 20px;
+  background: var(--surface);
+  text-align: center;
+  box-shadow: 0 0 26px rgba(255, 77, 109, 0.5);
+}
+
+.tres-call__text {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+
+.tres-call__hint {
+  margin: 10px 0 0;
+  color: var(--paper-dim);
+}
+
+.tres-button {
+  padding: 16px 40px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--neon-pink);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.3rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 8px 0 var(--pink-deep);
+  animation: tres-pulse 1.2s ease-out infinite;
+  transition: transform 0.12s ease;
+}
+
+.tres-button:hover {
+  transform: translateY(-2px);
+}
+
+.tres-button:active {
+  transform: translateY(3px);
+}
+
+.hand:focus {
+  outline: none;
+}
+
+.hand__header {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.hand__title {
+  margin: 0;
+  color: var(--paper-dim);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+@keyframes tres-pulse {
+  0% {
+    box-shadow: 0 8px 0 var(--pink-deep), 0 0 0 0 rgba(255, 77, 109, 0.65);
+  }
+  70% {
+    box-shadow: 0 8px 0 var(--pink-deep), 0 0 0 18px rgba(255, 77, 109, 0);
+  }
+  100% {
+    box-shadow: 0 8px 0 var(--pink-deep), 0 0 0 0 rgba(255, 77, 109, 0);
+  }
+}
+
+@keyframes tres-badge-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tres-button,
+  .tres-badge {
+    animation: none;
+  }
 }
 
 .hand {
@@ -359,6 +473,7 @@
 .draw-button:focus-visible,
 .penalty-button:focus-visible,
 .end-turn-button:focus-visible,
+.tres-button:focus-visible,
 .result__primary:focus-visible,
 .result__secondary:focus-visible,
 .dialog__close:focus-visible,

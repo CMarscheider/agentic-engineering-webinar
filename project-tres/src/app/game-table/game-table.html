@@ -11,9 +11,14 @@
   </header>
 
   <section class="opponents" aria-label="Gegner">
-    @for (player of opponents(); track player.id) {
+    @for (player of opponents(); track player.id; let i = $index) {
       <article class="opponent" [class.opponent--active]="isActive(player.id)">
-        <h2 class="opponent__name">{{ player.name }}</h2>
+        <div class="opponent__top">
+          <h2 class="opponent__name">{{ player.name }}</h2>
+          @if (tresCalled(i + 1)) {
+            <span class="tres-badge">TRES!</span>
+          }
+        </div>
         <p class="opponent__count">{{ player.hand.length }} Karten</p>
         <div class="opponent__backs" aria-hidden="true">
           @for (back of backs(player.hand.length); track $index) {
@@ -52,7 +57,23 @@
     <button class="end-turn-button" type="button" (click)="endTurn.emit()">Zug beenden</button>
   }
 
-  <section class="hand" aria-label="Deine Hand">
+  @if (tresPending()) {
+    <div class="tres-call" role="alert">
+      <p class="tres-call__text">Du hast nur noch eine Karte!</p>
+      <button #tresButton class="tres-button" type="button" (click)="callTres.emit()">
+        Tres! rufen
+      </button>
+      <p class="tres-call__hint">Sonst ziehst du 2 Strafkarten.</p>
+    </div>
+  }
+
+  <section #handSection class="hand" aria-label="Deine Hand" tabindex="-1">
+    <div class="hand__header">
+      <h2 class="hand__title">Deine Hand</h2>
+      @if (tresCalled(0)) {
+        <span class="tres-badge">TRES!</span>
+      }
+    </div>
     @for (card of human().hand; track card.id) {
       <app-playing-card
         [card]="card"
@@ -101,6 +122,10 @@
       hohen oder höheren Draw-Karte stapeln — oder die Strafe aufnehmen und aussetzen.
     </li>
     <li>Ziehen darfst du nur, wenn keine Karte passt. Passt die gezogene Karte, kannst du sie sofort legen.</li>
+    <li>
+      Nach deiner vorletzten Karte musst du <strong>„Tres!"</strong> rufen, bevor der nächste Zug beginnt —
+      sonst ziehst du 2 Strafkarten.
+    </li>
     <li class="rules-list__note">Das Spiel läuft weiter, während dieses Fenster offen ist.</li>
   </ul>
   <button class="dialog__close" type="button" (click)="closeRules()">Schließen</button>

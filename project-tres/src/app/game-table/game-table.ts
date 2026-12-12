@@ -16,6 +16,7 @@ export class GameTable {
   readonly draw = output<void>();
   readonly takePenalty = output<void>();
   readonly endTurn = output<void>();
+  readonly callTres = output<void>();
   readonly newRound = output<void>();
   readonly toStart = output<void>();
 
@@ -27,22 +28,40 @@ export class GameTable {
   private readonly rulesDialog = viewChild.required<ElementRef<HTMLDialogElement>>('rulesDialog');
   private readonly colorDialog = viewChild.required<ElementRef<HTMLDialogElement>>('colorDialog');
   private readonly resultDialog = viewChild<ElementRef<HTMLDialogElement>>('resultDialog');
+  private readonly tresButton = viewChild<ElementRef<HTMLButtonElement>>('tresButton');
+  private readonly handSection = viewChild<ElementRef<HTMLElement>>('handSection');
 
   constructor() {
     effect(() => {
       const finished = this.state().status === 'finished';
       const dialog = this.resultDialog()?.nativeElement;
-      if (!dialog) return;
-      if (finished && !dialog.open) dialog.showModal();
-      if (!finished && dialog.open) dialog.close();
+      if (dialog) {
+        if (finished && !dialog.open) dialog.showModal();
+        if (!finished && dialog.open) dialog.close();
+      }
+    });
+
+    effect(() => {
+      if (this.state().tresPending) {
+        this.tresButton()?.nativeElement.focus();
+        return;
+      }
+      // The call button disappears after a call or an expired window: keep focus in the game.
+      if (document.activeElement === document.body) {
+        this.handSection()?.nativeElement.focus();
+      }
     });
   }
 
   protected readonly human = computed(() => this.state().players[0]);
   protected readonly opponents = computed(() => this.state().players.slice(1));
   protected readonly top = computed(() => topCard(this.state()));
+  protected readonly tresPending = computed(() => this.state().status === 'playing' && this.state().tresPending);
   protected readonly humanTurn = computed(
-    () => this.state().status === 'playing' && this.state().players[this.state().currentPlayerIndex].kind === 'human',
+    () =>
+      this.state().status === 'playing' &&
+      !this.state().tresPending &&
+      this.state().players[this.state().currentPlayerIndex].kind === 'human',
   );
   protected readonly playableIds = computed(
     () => new Set(this.humanTurn() ? playableCards(this.state(), 0).map((card) => card.id) : []),
@@ -64,9 +83,14 @@ export class GameTable {
     if (state.status === 'finished') {
       return this.winnerName() === 'Du' ? 'Du hast gewonnen!' : `${this.winnerName()} gewinnt!`;
     }
+    if (state.tresPending) return 'Tres! rufen — sonst 2 Strafkarten';
     const player = state.players[state.currentPlayerIndex];
     return player.kind === 'human' ? 'Du bist dran' : `${player.name} ist dran`;
   });
+
+  protected tresCalled(playerIndex: number): boolean {
+    return this.state().tresCalled.includes(playerIndex);
+  }
 
   protected isActive(playerId: string): boolean {
     return this.state().players[this.state().currentPlayerIndex].id === playerId;

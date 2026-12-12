@@ -2,6 +2,8 @@ import { Component, effect, signal } from '@angular/core';
 import { botView, chooseBotMove } from './game/bot';
 import type { CardColor } from './game/cards';
 import {
+  applyTresPenalty as applyTresPenaltyCards,
+  callTres as callTresMove,
   createGame,
   drawCard,
   endTurn as finishTurn,
@@ -13,6 +15,7 @@ import { GameTable } from './game-table/game-table';
 import { StartScreen } from './start-screen/start-screen';
 
 const BOT_DELAY_MS = 700;
+const TRES_WINDOW_MS = 3000;
 
 @Component({
   selector: 'app-root',
@@ -28,6 +31,16 @@ export class App {
     effect((onCleanup) => {
       const state = this.state();
       if (!state || state.status !== 'playing') return;
+
+      if (state.tresPending) {
+        const timer = setTimeout(
+          () => this.update((current) => applyTresPenaltyCards(current)),
+          TRES_WINDOW_MS,
+        );
+        onCleanup(() => clearTimeout(timer));
+        return;
+      }
+
       if (state.players[state.currentPlayerIndex].kind !== 'bot') return;
 
       const timer = setTimeout(() => this.runBotTurn(), BOT_DELAY_MS);
@@ -62,6 +75,10 @@ export class App {
 
   protected endTurn(): void {
     this.update((state) => finishTurn(state));
+  }
+
+  protected callTres(): void {
+    this.update((state) => callTresMove(state));
   }
 
   private runBotTurn(): void {

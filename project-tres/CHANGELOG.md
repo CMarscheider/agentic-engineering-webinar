@@ -12,3 +12,11 @@
 - Regel-Overlay mit Kurzregeln; das Spiel läuft währenddessen weiter
 - Neon-Comic-Design, Tastaturbedienung, sichtbarer Fokus und `aria-live`-Status
 - Spielbar auf Desktop und Handy
+
+## 2026-12-12 (Epic 2)
+
+- „Tres!"-Ruf: Nach der vorletzten Karte hast du 3 Sekunden Zeit zu rufen — sonst ziehst du 2 Strafkarten
+- Bots rufen automatisch und tragen ein „TRES!"-Abzeichen, solange sie nur noch eine Karte haben
+- Bots spielen schlauer: Sonderkarten zuerst, bevorzugt die Farbe, die sie am häufigsten halten, und beim Stapeln die günstigere Draw-Karte
+- Der Ruf verfällt automatisch, wenn sich die Handkartenzahl wieder ändert
+- Regel-Overlay um die Tres-Regel ergänzt; Fokus springt auf den Ruf-Button, Animationen respektieren reduzierte Bewegung
