@@ -10,3 +10,8 @@
 - Fortschritt lässt sich zurücksetzen
 - Das Quiz funktioniert auch, wenn der Browser Website-Daten blockiert (dann ohne Speicherung über Neuladen)
 - Schließen-Button ist sofort sichtbar, auch nach einer falschen Antwort
+
+## 2026-12-12 (Datums-Regel)
+
+- Türchen öffnen sich nur bis zum heutigen Datum, verpasste Tage lassen sich der Reihe nach nachholen
+- Vor dem 1. Dezember ist kein Türchen offen, ab dem 25. Dezember alle bis 24

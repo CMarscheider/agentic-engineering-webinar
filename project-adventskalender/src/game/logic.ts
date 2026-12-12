@@ -35,14 +35,36 @@ export function createMemoryStorage(): KeyValueStorage {
   };
 }
 
-/** Door N can be played once door N-1 is solved. Door 1 is always playable. */
-export function isUnlocked(day: number, solved: ReadonlySet<number>): boolean {
+/**
+ * Highest door that may be opened on the given date (local time).
+ * Outside December: 0. December 1 to 24: the day of the month. December 25 to 31: all doors.
+ */
+export function availableUpTo(today: Date): number {
+  const DECEMBER = 11;
+  if (today.getMonth() !== DECEMBER) return 0;
+  return Math.min(today.getDate(), DOOR_COUNT);
+}
+
+/**
+ * A door is playable when it is not solved yet, its date has arrived,
+ * and the previous door is solved (door 1 has no predecessor).
+ */
+export function isUnlocked(
+  day: number,
+  solved: ReadonlySet<number>,
+  maxDay: number,
+): boolean {
+  if (day > maxDay) return false;
   return day === 1 || solved.has(day - 1);
 }
 
-export function doorState(day: number, solved: ReadonlySet<number>): DoorState {
+export function doorState(
+  day: number,
+  solved: ReadonlySet<number>,
+  maxDay: number,
+): DoorState {
   if (solved.has(day)) return "solved";
-  return isUnlocked(day, solved) ? "open" : "locked";
+  return isUnlocked(day, solved, maxDay) ? "open" : "locked";
 }
 
 /** Fisher-Yates shuffle of the day numbers, returns a new array. */

@@ -4,6 +4,7 @@ import {
   ORDER_KEY,
   SOLVED_KEY,
   createMemoryStorage,
+  availableUpTo,
   doorState,
   isUnlocked,
   isValidOrder,
@@ -19,28 +20,60 @@ const allDays = Array.from({ length: DOOR_COUNT }, (_, i) => i + 1);
 describe("sequential unlock", () => {
   it("only door 1 is open on a fresh start", () => {
     const solved = new Set<number>();
-    expect(doorState(1, solved)).toBe("open");
-    expect(doorState(2, solved)).toBe("locked");
-    expect(doorState(24, solved)).toBe("locked");
+    expect(doorState(1, solved, 24)).toBe("open");
+    expect(doorState(2, solved, 24)).toBe("locked");
+    expect(doorState(24, solved, 24)).toBe("locked");
   });
 
   it("door N+1 unlocks only after door N is solved", () => {
     const solved = new Set<number>([1, 2]);
-    expect(isUnlocked(3, solved)).toBe(true);
-    expect(isUnlocked(4, solved)).toBe(false);
+    expect(isUnlocked(3, solved, 24)).toBe(true);
+    expect(isUnlocked(4, solved, 24)).toBe(false);
   });
 
   it("solved doors report solved even if their predecessor is missing", () => {
-    expect(doorState(5, new Set([5]))).toBe("solved");
+    expect(doorState(5, new Set([5]), 24)).toBe("solved");
   });
 
   it("can be played through from 1 to 24", () => {
     const solved = new Set<number>();
     for (const day of allDays) {
-      expect(doorState(day, solved)).toBe("open");
+      expect(doorState(day, solved, 24)).toBe("open");
       solved.add(day);
     }
     expect(solved.size).toBe(DOOR_COUNT);
+  });
+});
+
+describe("date rule", () => {
+  const at = (month: number, day: number) => new Date(2026, month, day, 12);
+
+  it("opens no door before December", () => {
+    expect(availableUpTo(at(10, 30))).toBe(0);
+    expect(availableUpTo(at(0, 1))).toBe(0);
+  });
+
+  it("opens doors up to the day of the month in December", () => {
+    expect(availableUpTo(at(11, 1))).toBe(1);
+    expect(availableUpTo(at(11, 5))).toBe(5);
+    expect(availableUpTo(at(11, 12))).toBe(12);
+  });
+
+  it("opens all doors from December 25 on", () => {
+    expect(availableUpTo(at(11, 25))).toBe(24);
+    expect(availableUpTo(at(11, 31))).toBe(24);
+  });
+
+  it("keeps future doors locked even when earlier ones are solved", () => {
+    const solved = new Set<number>([1, 2, 3, 4]);
+    expect(doorState(5, solved, 4)).toBe("locked");
+    expect(doorState(5, solved, 5)).toBe("open");
+  });
+
+  it("allows catching up on missed days in order", () => {
+    const solved = new Set<number>([1]);
+    expect(doorState(2, solved, 12)).toBe("open");
+    expect(doorState(3, solved, 12)).toBe("locked");
   });
 });
 

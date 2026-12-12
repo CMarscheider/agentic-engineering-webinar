@@ -7,6 +7,7 @@ import {
   type DoorState,
   type KeyValueStorage,
   createMemoryStorage,
+  availableUpTo,
   doorState,
   loadOrCreateOrder,
   loadSolved,
@@ -73,9 +74,10 @@ function requireElement<T extends HTMLElement>(id: string): T {
 }
 
 function renderGrid(): void {
+  const maxDay = availableUpTo(new Date());
   grid.replaceChildren(
     ...order.map((day) => {
-      const state = doorState(day, solved);
+      const state = doorState(day, solved, maxDay);
       const button = document.createElement("button");
       button.type = "button";
       button.className = ["door", `door--${state}`, SIZE_CLASS[day] ?? ""]
@@ -103,7 +105,7 @@ function renderGrid(): void {
 
 function openTask(day: number): void {
   const door = doorByDay.get(day);
-  if (!door || doorState(day, solved) !== "open") return;
+  if (!door || doorState(day, solved, availableUpTo(new Date())) !== "open") return;
 
   activeDay = day;
   taskTitle.textContent = `Türchen ${day}`;
