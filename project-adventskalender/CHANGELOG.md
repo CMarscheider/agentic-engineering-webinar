@@ -27,3 +27,10 @@
 
 - Kalender ist jetzt ein gleichmäßiges Raster aus 24 gleich großen, eckigen Kacheln
 - Keine Türchen mehr, die größer sind oder beim Überfahren herausspringen
+- Entscheidung in ADR 0002 dokumentiert
+
+## 2026-12-12 (Projektabschluss)
+
+- Start- und Projekt-Doku (`README.md`) mit Ablauf, Aufbau und bewussten Grenzen ergänzt
+- Akzeptanzkriterien geprüft; Farbkontraste (WCAG AA) und Tastaturbedienung verifiziert
+- Alle Tests und der Produktions-Build laufen durch
