@@ -21,3 +21,15 @@
 - Der Ruf verfällt automatisch, wenn sich die Handkartenzahl wieder ändert
 - Regel-Overlay um die Tres-Regel ergänzt; Fokus springt auf den Ruf-Button, Animationen respektieren reduzierte Bewegung
 - Nach dem Ruf-Fenster bleibt der Tastaturfokus in der Hand; „Tres gerufen" und „2 Strafkarten gezogen" werden angesagt; der Regeln-Button pausiert während des Fensters
+
+## 2026-12-12 (Epic 3)
+
+- Mehrspieler für 2–4 Plätze über einen 6-stelligen Raum-Code: Raum erstellen, mit Namen beitreten, Lobby sehen
+- Host verwaltet Plätze, fügt Bots hinzu, entfernt Gäste und startet die Runde; freie Plätze werden mit Bots gefüllt
+- Jede:r sieht nur die eigene Hand; fremde Hände bleiben über Supabase-Regeln verborgen
+- Reload führt über Code und gespeicherte Sitzung zurück in den laufenden Raum
+- Fällt der Host 3 Sekunden aus, übernimmt automatisch ein verbleibender Spieler; der alte Host wird normaler Gast
+- Fehlt jemand am Zug, wartet das Spiel — der Host kann den Platz per „Bot übernimmt" weiterspielen lassen und zurückgeben
+- Eigene „Tres!"-Fenster pro Mensch, auch bei mehreren Spieler:innen mit einer Karte
+- Veröffentlichung über GitHub Actions auf GitHub Pages; Supabase-Zugangswerte kommen aus Repository-Variablen
+
