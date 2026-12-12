@@ -10,6 +10,7 @@
     <header class="site-header">
       <h1>Adventskalender-Quiz</h1>
       <p id="progress" class="progress" aria-live="polite"></p>
+      <button id="finale-open" type="button" class="finale-open" hidden>Finale ansehen</button>
     </header>
 
     <main>
@@ -24,6 +25,16 @@
       <p id="task-feedback" class="task__feedback" aria-live="polite"></p>
       <div id="task-reward" class="task__reward" hidden></div>
       <button id="task-close" type="button" class="task__close">Schließen</button>
+    </dialog>
+
+    <dialog id="finale" class="finale" aria-labelledby="finale-title">
+      <div id="finale-snow" class="finale__layer" aria-hidden="true"></div>
+      <div id="finale-baubles" class="finale__layer" aria-hidden="true"></div>
+      <div class="finale__content">
+        <h2 id="finale-title">Frohe Weihnachten</h2>
+        <p>Du hast alle 24 Türchen geöffnet.</p>
+        <button id="finale-close" type="button" class="task__close">Schließen</button>
+      </div>
     </dialog>
 
     <script type="module" src="/src/main.ts"></script>

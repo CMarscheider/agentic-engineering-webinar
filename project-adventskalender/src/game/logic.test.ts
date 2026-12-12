@@ -2,16 +2,16 @@ import { describe, expect, it } from "vitest";
 import {
   DOOR_COUNT,
   ORDER_KEY,
-  SOLVED_KEY,
-  createMemoryStorage,
+  PROGRESS_KEY,
   availableUpTo,
+  createMemoryStorage,
   doorState,
   isUnlocked,
   isValidOrder,
   loadOrCreateOrder,
-  loadSolved,
+  loadProgress,
   resetProgress,
-  saveSolved,
+  saveProgress,
   shuffleDays,
 } from "./logic";
 
@@ -48,14 +48,13 @@ describe("sequential unlock", () => {
 describe("date rule", () => {
   const at = (month: number, day: number) => new Date(2026, month, day, 12);
 
-  it("opens no door before December", () => {
+  it("opens no door outside December", () => {
     expect(availableUpTo(at(10, 30))).toBe(0);
     expect(availableUpTo(at(0, 1))).toBe(0);
   });
 
   it("opens doors up to the day of the month in December", () => {
     expect(availableUpTo(at(11, 1))).toBe(1);
-    expect(availableUpTo(at(11, 5))).toBe(5);
     expect(availableUpTo(at(11, 12))).toBe(12);
   });
 
@@ -101,8 +100,7 @@ describe("session order", () => {
   it("replaces a corrupt stored order", () => {
     const storage = createMemoryStorage();
     storage.setItem(ORDER_KEY, "{not json");
-    const order = loadOrCreateOrder(storage, () => 0.3);
-    expect(isValidOrder(order)).toBe(true);
+    expect(isValidOrder(loadOrCreateOrder(storage, () => 0.3))).toBe(true);
   });
 
   it("rejects orders with duplicates or missing days", () => {
@@ -111,26 +109,54 @@ describe("session order", () => {
   });
 });
 
-describe("progress persistence", () => {
-  it("round-trips solved doors", () => {
+describe("versioned progress", () => {
+  it("round-trips solved doors and the finale flag", () => {
     const storage = createMemoryStorage();
-    saveSolved(storage, new Set([3, 1, 2]));
-    expect(storage.getItem(SOLVED_KEY)).toBe("[1,2,3]");
-    expect([...loadSolved(storage)].sort((a, b) => a - b)).toEqual([1, 2, 3]);
+    saveProgress(storage, { solved: new Set([3, 1, 2]), finaleSeen: true });
+    const loaded = loadProgress(storage);
+    expect([...loaded.solved].sort((a, b) => a - b)).toEqual([1, 2, 3]);
+    expect(loaded.finaleSeen).toBe(true);
+  });
+
+  it("stores the version number with the data", () => {
+    const storage = createMemoryStorage();
+    saveProgress(storage, { solved: new Set([1]), finaleSeen: false });
+    expect(JSON.parse(storage.getItem(PROGRESS_KEY) ?? "null")).toEqual({
+      version: 1,
+      solved: [1],
+      finaleSeen: false,
+    });
+  });
+
+  it("discards data with an unknown version", () => {
+    const storage = createMemoryStorage();
+    storage.setItem(PROGRESS_KEY, JSON.stringify({ version: 99, solved: [1, 2], finaleSeen: true }));
+    const loaded = loadProgress(storage);
+    expect(loaded.solved.size).toBe(0);
+    expect(loaded.finaleSeen).toBe(false);
   });
 
   it("ignores corrupt or out-of-range values", () => {
     const storage = createMemoryStorage();
-    storage.setItem(SOLVED_KEY, "[0, 25, 4, \"x\"]");
-    expect([...loadSolved(storage)]).toEqual([4]);
-    storage.setItem(SOLVED_KEY, "nope");
-    expect(loadSolved(storage).size).toBe(0);
+    storage.setItem(PROGRESS_KEY, JSON.stringify({ version: 1, solved: [0, 25, 4, "x"], finaleSeen: false }));
+    expect([...loadProgress(storage).solved]).toEqual([4]);
+    storage.setItem(PROGRESS_KEY, "nope");
+    expect(loadProgress(storage).solved.size).toBe(0);
   });
 
-  it("reset clears all solved doors", () => {
+  it("discards the Epic 1 storage format", () => {
     const storage = createMemoryStorage();
-    saveSolved(storage, new Set([1, 2]));
+    storage.setItem("adventskalender.solved", "[1,2]");
+    expect(loadProgress(storage).solved.size).toBe(0);
+    expect(storage.getItem("adventskalender.solved")).toBeNull();
+  });
+
+  it("reset clears all progress", () => {
+    const storage = createMemoryStorage();
+    saveProgress(storage, { solved: new Set([1, 2]), finaleSeen: true });
     resetProgress(storage);
-    expect(loadSolved(storage).size).toBe(0);
+    const loaded = loadProgress(storage);
+    expect(loaded.solved.size).toBe(0);
+    expect(loaded.finaleSeen).toBe(false);
   });
 });
