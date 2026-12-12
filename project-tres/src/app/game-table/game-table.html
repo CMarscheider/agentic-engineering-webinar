@@ -63,7 +63,12 @@
   </section>
 
   @if (state().status === 'finished') {
-    <div class="result" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <dialog
+      #resultDialog
+      class="result"
+      aria-labelledby="result-title"
+      (cancel)="preventResultClose($event)"
+    >
       <div class="result__box">
         <p class="result__kicker">Runde beendet</p>
         <h2 id="result-title">{{ winnerName() === 'Du' ? 'Du hast gewonnen!' : winnerName() + ' gewinnt!' }}</h2>
@@ -74,7 +79,7 @@
           Zum Startbildschirm
         </button>
       </div>
-    </div>
+    </dialog>
   }
 </section>
 

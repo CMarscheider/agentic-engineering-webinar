@@ -1,4 +1,4 @@
-import { Component, ElementRef, computed, input, output, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, effect, input, output, signal, viewChild } from '@angular/core';
 import { COLOR_LABEL, COLOR_SYMBOL, COLORS, type Card, type CardColor } from '../game/cards';
 import { canDraw as engineCanDraw, playableCards, topCard, type GameState } from '../game/game';
 import { PlayingCard } from '../playing-card/playing-card';
@@ -26,6 +26,17 @@ export class GameTable {
 
   private readonly rulesDialog = viewChild.required<ElementRef<HTMLDialogElement>>('rulesDialog');
   private readonly colorDialog = viewChild.required<ElementRef<HTMLDialogElement>>('colorDialog');
+  private readonly resultDialog = viewChild<ElementRef<HTMLDialogElement>>('resultDialog');
+
+  constructor() {
+    effect(() => {
+      const finished = this.state().status === 'finished';
+      const dialog = this.resultDialog()?.nativeElement;
+      if (!dialog) return;
+      if (finished && !dialog.open) dialog.showModal();
+      if (!finished && dialog.open) dialog.close();
+    });
+  }
 
   protected readonly human = computed(() => this.state().players[0]);
   protected readonly opponents = computed(() => this.state().players.slice(1));
@@ -92,6 +103,10 @@ export class GameTable {
 
   protected closeRules(): void {
     this.closeDialog(this.rulesDialog());
+  }
+
+  protected preventResultClose(event: Event): void {
+    event.preventDefault();
   }
 
   private openDialog(ref: ElementRef<HTMLDialogElement>): void {

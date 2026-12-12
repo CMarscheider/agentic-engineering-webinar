@@ -19,7 +19,7 @@ export class PlayingCard {
 
   protected readonly corner = computed(() => {
     const color = this.card().color;
-    return color === 'wild' ? '★' : COLOR_SYMBOL[color];
+    return color === 'wild' ? 'W' : COLOR_SYMBOL[color];
   });
 
   protected readonly main = computed(() => {
@@ -34,7 +34,7 @@ export class PlayingCard {
       case 'draw-two':
         return '+2';
       case 'wild':
-        return '★';
+        return 'W';
       case 'wild-draw-four':
         return '+4';
     }
@@ -49,6 +49,7 @@ export class PlayingCard {
   });
 
   protected readonly classes = computed(
-    () => `card--${this.card().color}${this.playable() ? ' card--playable' : ''}`,
+    () =>
+      `card--${this.card().color}${this.playable() ? ' card--playable' : ''}${this.static() ? ' card--static' : ''}`,
   );
 }
