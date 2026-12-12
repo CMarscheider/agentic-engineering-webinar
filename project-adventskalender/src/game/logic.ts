@@ -1,18 +1,43 @@
-export interface Door {
+export interface BaseDoor {
   day: number;
-  type: "mc";
   question: string;
-  options: string[];
-  correctIndex: number;
   reward: string;
   rewardIcon: string;
 }
 
+export interface MultipleChoiceDoor extends BaseDoor {
+  type: "mc";
+  options: string[];
+  correctIndex: number;
+}
+
+export interface TextDoor extends BaseDoor {
+  type: "text";
+  answers: string[];
+}
+
+export interface SpeedclickDoor extends BaseDoor {
+  type: "speedclick";
+  giftCount: number;
+  timeLimitSeconds: number;
+}
+
+export type Door = MultipleChoiceDoor | TextDoor | SpeedclickDoor;
+
 export type DoorState = "locked" | "open" | "solved";
 
+export interface Progress {
+  solved: Set<number>;
+  finaleSeen: boolean;
+}
+
 export const DOOR_COUNT = 24;
-export const SOLVED_KEY = "adventskalender.solved";
+export const FINALE_DAY = 24;
 export const ORDER_KEY = "adventskalender.order";
+export const PROGRESS_KEY = "adventskalender.progress";
+export const PROGRESS_VERSION = 1;
+/** Epic 1 stored a plain list under this key. It is discarded, not migrated. */
+const LEGACY_SOLVED_KEY = "adventskalender.solved";
 
 /** Minimal storage interface so the logic can be tested without a browser. */
 export interface KeyValueStorage {
@@ -49,29 +74,18 @@ export function availableUpTo(today: Date): number {
  * A door is playable when it is not solved yet, its date has arrived,
  * and the previous door is solved (door 1 has no predecessor).
  */
-export function isUnlocked(
-  day: number,
-  solved: ReadonlySet<number>,
-  maxDay: number,
-): boolean {
+export function isUnlocked(day: number, solved: ReadonlySet<number>, maxDay: number): boolean {
   if (day > maxDay) return false;
   return day === 1 || solved.has(day - 1);
 }
 
-export function doorState(
-  day: number,
-  solved: ReadonlySet<number>,
-  maxDay: number,
-): DoorState {
+export function doorState(day: number, solved: ReadonlySet<number>, maxDay: number): DoorState {
   if (solved.has(day)) return "solved";
   return isUnlocked(day, solved, maxDay) ? "open" : "locked";
 }
 
 /** Fisher-Yates shuffle of the day numbers, returns a new array. */
-export function shuffleDays(
-  days: readonly number[],
-  random: () => number = Math.random,
-): number[] {
+export function shuffleDays(days: readonly number[], random: () => number = Math.random): number[] {
   const result = [...days];
   for (let i = result.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
@@ -88,10 +102,7 @@ export function isValidOrder(order: unknown): order is number[] {
 }
 
 /** Returns the stored session order for this tab, or creates and stores a new one. */
-export function loadOrCreateOrder(
-  storage: KeyValueStorage,
-  random: () => number = Math.random,
-): number[] {
+export function loadOrCreateOrder(storage: KeyValueStorage, random: () => number = Math.random): number[] {
   const days = Array.from({ length: DOOR_COUNT }, (_, i) => i + 1);
   const raw = storage.getItem(ORDER_KEY);
   if (raw !== null) {
@@ -107,26 +118,42 @@ export function loadOrCreateOrder(
   return order;
 }
 
-export function loadSolved(storage: KeyValueStorage): Set<number> {
-  const raw = storage.getItem(SOLVED_KEY);
-  if (raw === null) return new Set();
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isDay(value: unknown): value is number {
+  return Number.isInteger(value) && (value as number) >= 1 && (value as number) <= DOOR_COUNT;
+}
+
+/** Loads versioned progress. Unknown versions and corrupt data are discarded. */
+export function loadProgress(storage: KeyValueStorage): Progress {
+  storage.removeItem(LEGACY_SOLVED_KEY);
+  const empty: Progress = { solved: new Set(), finaleSeen: false };
+  const raw = storage.getItem(PROGRESS_KEY);
+  if (raw === null) return empty;
   try {
     const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return new Set();
-    return new Set(
-      parsed.filter(
-        (day): day is number => Number.isInteger(day) && day >= 1 && day <= DOOR_COUNT,
-      ),
-    );
+    if (!isRecord(parsed) || parsed.version !== PROGRESS_VERSION) return empty;
+    const solved = Array.isArray(parsed.solved) ? parsed.solved : [];
+    return {
+      solved: new Set(solved.filter(isDay)),
+      finaleSeen: parsed.finaleSeen === true,
+    };
   } catch {
-    return new Set();
+    return empty;
   }
 }
 
-export function saveSolved(storage: KeyValueStorage, solved: ReadonlySet<number>): void {
-  storage.setItem(SOLVED_KEY, JSON.stringify([...solved].sort((a, b) => a - b)));
+export function saveProgress(storage: KeyValueStorage, progress: Progress): void {
+  const payload = {
+    version: PROGRESS_VERSION,
+    solved: [...progress.solved].sort((a, b) => a - b),
+    finaleSeen: progress.finaleSeen,
+  };
+  storage.setItem(PROGRESS_KEY, JSON.stringify(payload));
 }
 
 export function resetProgress(storage: KeyValueStorage): void {
-  storage.removeItem(SOLVED_KEY);
+  storage.removeItem(PROGRESS_KEY);
 }

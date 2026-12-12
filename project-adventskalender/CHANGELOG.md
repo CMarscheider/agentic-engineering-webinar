@@ -15,3 +15,10 @@
 
 - Türchen öffnen sich nur bis zum heutigen Datum, verpasste Tage lassen sich der Reihe nach nachholen
 - Vor dem 1. Dezember ist kein Türchen offen, ab dem 25. Dezember alle bis 24
+
+## 2026-12-12 (Epic 2)
+
+- Türchen 12: Texteingabe, Groß- und Kleinschreibung spielen keine Rolle
+- Türchen 18: Geschicklichkeitsaufgabe mit 20 Sekunden oder ohne Zeitlimit
+- Finale nach Türchen 24 mit Schnee und Christbaumkugeln, danach jederzeit über „Finale ansehen“
+- Fortschritt wird versioniert gespeichert; der Stand aus Epic 1 wird zurückgesetzt
