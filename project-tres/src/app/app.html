@@ -1,3 +1,5 @@
+<p class="visually-hidden" aria-live="assertive">{{ announcement() }}</p>
+
 @if (state(); as game) {
   <app-game-table
     [state]="game"

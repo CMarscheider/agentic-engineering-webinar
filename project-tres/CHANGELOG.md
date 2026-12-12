@@ -20,3 +20,4 @@
 - Bots spielen schlauer: Sonderkarten zuerst, bevorzugt die Farbe, die sie am häufigsten halten, und beim Stapeln die günstigere Draw-Karte
 - Der Ruf verfällt automatisch, wenn sich die Handkartenzahl wieder ändert
 - Regel-Overlay um die Tres-Regel ergänzt; Fokus springt auf den Ruf-Button, Animationen respektieren reduzierte Bewegung
+- Nach dem Ruf-Fenster bleibt der Tastaturfokus in der Hand; „Tres gerufen" und „2 Strafkarten gezogen" werden angesagt; der Regeln-Button pausiert während des Fensters

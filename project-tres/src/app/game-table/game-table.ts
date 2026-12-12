@@ -30,6 +30,7 @@ export class GameTable {
   private readonly resultDialog = viewChild<ElementRef<HTMLDialogElement>>('resultDialog');
   private readonly tresButton = viewChild<ElementRef<HTMLButtonElement>>('tresButton');
   private readonly handSection = viewChild<ElementRef<HTMLElement>>('handSection');
+  private previousTresPending = false;
 
   constructor() {
     effect(() => {
@@ -42,13 +43,19 @@ export class GameTable {
     });
 
     effect(() => {
-      if (this.state().tresPending) {
-        this.tresButton()?.nativeElement.focus();
+      const pending = this.state().tresPending;
+
+      if (pending) {
+        this.previousTresPending = true;
+        // The panel is rendered after this effect; wait for the DOM before focusing.
+        setTimeout(() => this.tresButton()?.nativeElement.focus(), 0);
         return;
       }
-      // The call button disappears after a call or an expired window: keep focus in the game.
-      if (document.activeElement === document.body) {
-        this.handSection()?.nativeElement.focus();
+
+      if (this.previousTresPending) {
+        this.previousTresPending = false;
+        // The call button disappears: keep keyboard focus inside the game.
+        setTimeout(() => this.handSection()?.nativeElement.focus(), 0);
       }
     });
   }

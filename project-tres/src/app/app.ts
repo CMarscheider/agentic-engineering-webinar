@@ -25,6 +25,7 @@ const TRES_WINDOW_MS = 3000;
 })
 export class App {
   protected readonly state = signal<GameState | null>(null);
+  protected readonly announcement = signal('');
   private readonly botCount = signal(2);
 
   constructor() {
@@ -33,10 +34,7 @@ export class App {
       if (!state || state.status !== 'playing') return;
 
       if (state.tresPending) {
-        const timer = setTimeout(
-          () => this.update((current) => applyTresPenaltyCards(current)),
-          TRES_WINDOW_MS,
-        );
+        const timer = setTimeout(() => this.expireTres(), TRES_WINDOW_MS);
         onCleanup(() => clearTimeout(timer));
         return;
       }
@@ -79,6 +77,26 @@ export class App {
 
   protected callTres(): void {
     this.update((state) => callTresMove(state));
+    this.announce('Tres gerufen!');
+  }
+
+  private expireTres(): void {
+    const state = this.state();
+    if (!state || !state.tresPending) return;
+
+    const before = state.players[0].hand.length;
+    const next = applyTresPenaltyCards(state);
+    this.state.set(next);
+    if (next.players[0].hand.length > before) {
+      this.announce('2 Strafkarten gezogen.');
+    }
+  }
+
+  private announce(message: string): void {
+    this.announcement.set(message);
+    setTimeout(() => {
+      if (this.announcement() === message) this.announcement.set('');
+    }, 4000);
   }
 
   private runBotTurn(): void {

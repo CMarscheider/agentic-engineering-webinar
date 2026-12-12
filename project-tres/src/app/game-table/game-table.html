@@ -1,6 +1,8 @@
 <section class="table" aria-label="Spieltisch">
   <header class="table__bar">
-    <button class="rules-button" type="button" (click)="openRules()">Regeln</button>
+    <button class="rules-button" type="button" [disabled]="tresPending()" (click)="openRules()">
+      Regeln
+    </button>
     <p class="turn" aria-live="polite">{{ statusText() }}</p>
     <p class="current-color">
       <span [class]="'current-color__symbol color-' + state().currentColor" aria-hidden="true">
@@ -63,7 +65,7 @@
       <button #tresButton class="tres-button" type="button" (click)="callTres.emit()">
         Tres! rufen
       </button>
-      <p class="tres-call__hint">Sonst ziehst du 2 Strafkarten.</p>
+      <p class="tres-call__hint">Sonst ziehst du 2 Strafkarten. Du hast 3 Sekunden.</p>
     </div>
   }
 
@@ -123,7 +125,7 @@
     </li>
     <li>Ziehen darfst du nur, wenn keine Karte passt. Passt die gezogene Karte, kannst du sie sofort legen.</li>
     <li>
-      Nach deiner vorletzten Karte musst du <strong>„Tres!"</strong> rufen, bevor der nächste Zug beginnt —
+      Nach deiner vorletzten Karte musst du <strong>„Tres!"</strong> rufen — innerhalb von 3 Sekunden,
       sonst ziehst du 2 Strafkarten.
     </li>
     <li class="rules-list__note">Das Spiel läuft weiter, während dieses Fenster offen ist.</li>

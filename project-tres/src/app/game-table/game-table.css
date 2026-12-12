@@ -24,9 +24,14 @@
   cursor: pointer;
 }
 
-.rules-button:hover {
+.rules-button:hover:not(:disabled) {
   background: var(--neon-blue);
   color: var(--ink);
+}
+
+.rules-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .turn {
@@ -263,8 +268,10 @@
   transform: translateY(3px);
 }
 
-.hand:focus {
-  outline: none;
+.hand:focus-visible {
+  outline: 3px solid var(--neon-yellow);
+  outline-offset: 6px;
+  border-radius: 14px;
 }
 
 .hand__header {
