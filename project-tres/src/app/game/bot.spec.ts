@@ -26,6 +26,8 @@ function makeState(overrides: Partial<GameState> = {}): GameState {
     direction: 1,
     pendingPenalty: 0,
     drawnCardId: null,
+    tresPending: false,
+    tresCalled: [],
     status: "playing",
     winnerIndex: null,
     ...overrides,
@@ -120,5 +122,38 @@ describe("chooseBotMove", () => {
       drawnCardId: "drawn",
     };
     expect(chooseBotMove(view)).toEqual({ kind: "play", cardId: "drawn" });
+  });
+
+  it("prefers a special card over a number", () => {
+    const view = {
+      hand: [card("seven", "red", "number", 7), card("skip", "red", "skip")],
+      topCard: top,
+      currentColor: "red" as CardColor,
+      pendingPenalty: 0,
+      drawnCardId: null,
+    };
+    expect(chooseBotMove(view)).toEqual({ kind: "play", cardId: "skip" });
+  });
+
+  it("prefers the color it holds most often", () => {
+    const view = {
+      hand: [card("blue-5", "blue", "number", 5), card("red-7", "red", "number", 7), card("red-2", "red", "number", 2)],
+      topCard: top,
+      currentColor: "red" as CardColor,
+      pendingPenalty: 0,
+      drawnCardId: null,
+    };
+    expect(chooseBotMove(view)).toEqual({ kind: "play", cardId: "red-7" });
+  });
+
+  it("stacks the draw two before the wild draw four", () => {
+    const view = {
+      hand: [card("four", "wild", "wild-draw-four"), card("two", "blue", "draw-two")],
+      topCard: top,
+      currentColor: "red" as CardColor,
+      pendingPenalty: 2,
+      drawnCardId: null,
+    };
+    expect(chooseBotMove(view)).toEqual({ kind: "play", cardId: "two" });
   });
 });

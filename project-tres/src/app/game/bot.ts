@@ -1,4 +1,4 @@
-import { COLORS, isWild, type Card, type CardColor } from "./cards";
+import { COLORS, isWild, penaltyOf, type Card, type CardColor } from "./cards";
 import { isCardPlayable, topCard, type GameState, type PlayContext } from "./game";
 
 /**
@@ -32,13 +32,29 @@ export function chooseBotMove(view: BotView): BotMove {
   );
 
   if (view.pendingPenalty > 0) {
-    return playable.length > 0 ? playMove(playable[0], view) : { kind: "take-penalty" };
+    if (playable.length === 0) return { kind: "take-penalty" };
+    const cheapest = [...playable].sort((a, b) => penaltyOf(a) - penaltyOf(b))[0];
+    return playMove(cheapest, view);
   }
 
   if (playable.length === 0) return { kind: "draw" };
 
-  const colored = playable.find((card) => !isWild(card));
-  return playMove(colored ?? playable[0], view);
+  return playMove(chooseBest(playable, view.hand), view);
+}
+
+/** Specials first, then the color the bot holds most often; wilds only as a last resort. */
+function chooseBest(playable: readonly Card[], hand: readonly Card[]): Card {
+  const colored = playable.filter((card) => !isWild(card));
+  const pool = colored.length > 0 ? colored : playable;
+  const counts = colorCounts(hand);
+
+  const score = (card: Card): number => {
+    const special = card.type === "number" ? 0 : 10;
+    const color = card.color === "wild" ? 0 : (counts.get(card.color) ?? 0);
+    return special + color;
+  };
+
+  return pool.reduce((best, card) => (score(card) > score(best) ? card : best), pool[0]);
 }
 
 function playMove(card: Card, view: BotView): BotMove {
@@ -49,11 +65,7 @@ function playMove(card: Card, view: BotView): BotMove {
 }
 
 function mostCommonColor(hand: readonly Card[]): CardColor {
-  const counts = new Map<CardColor, number>();
-  for (const card of hand) {
-    if (card.color === "wild") continue;
-    counts.set(card.color, (counts.get(card.color) ?? 0) + 1);
-  }
+  const counts = colorCounts(hand);
 
   let best: CardColor = COLORS[0];
   let bestCount = 0;
@@ -65,4 +77,13 @@ function mostCommonColor(hand: readonly Card[]): CardColor {
     }
   }
   return best;
+}
+
+function colorCounts(hand: readonly Card[]): Map<CardColor, number> {
+  const counts = new Map<CardColor, number>();
+  for (const card of hand) {
+    if (card.color === "wild") continue;
+    counts.set(card.color, (counts.get(card.color) ?? 0) + 1);
+  }
+  return counts;
 }

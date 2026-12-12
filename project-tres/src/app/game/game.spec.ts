@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Card, CardColor, CardType } from "./cards";
 import {
+  applyTresPenalty,
+  callTres,
   createGame,
   drawCard,
   endTurn,
@@ -39,6 +41,8 @@ function makeState(overrides: Partial<GameState> = {}): GameState {
     drawnCardId: null,
     status: "playing",
     winnerIndex: null,
+    tresPending: false,
+    tresCalled: [],
     ...overrides,
   };
 }
@@ -81,6 +85,8 @@ describe("createGame", () => {
     expect(state.direction).toBe(1);
     expect(state.pendingPenalty).toBe(0);
     expect(state.status).toBe("playing");
+    expect(state.tresPending).toBe(false);
+    expect(state.tresCalled).toEqual([]);
   });
 
   it("rejects an unsupported bot count", () => {
@@ -377,5 +383,91 @@ describe("round end", () => {
     expect(next.status).toBe("finished");
     expect(next.pendingPenalty).toBe(0);
     expect(next.winnerIndex).toBe(0);
+    expect(next.tresPending).toBe(false);
+  });
+});
+
+describe("tres call", () => {
+  it("asks the human to call after playing the second-to-last card", () => {
+    const state = makeState({
+      players: [
+        makePlayer([card("seven", "red", "number", 7), card("blue", "blue", "number", 2)]),
+        makePlayer([], "bot"),
+      ],
+    });
+    const next = playCard(state, "seven");
+    expect(next.players[0].hand).toHaveLength(1);
+    expect(next.tresPending).toBe(true);
+    expect(next.tresCalled).not.toContain(0);
+  });
+
+  it("lets bots call automatically", () => {
+    const state = makeState({
+      players: [
+        makePlayer([]),
+        makePlayer([card("seven", "red", "number", 7), card("blue", "blue", "number", 2)], "bot"),
+      ],
+      currentPlayerIndex: 1,
+    });
+    const next = playCard(state, "seven");
+    expect(next.players[1].hand).toHaveLength(1);
+    expect(next.tresPending).toBe(false);
+    expect(next.tresCalled).toContain(1);
+  });
+
+  it("clears the pending call when the human calls tres", () => {
+    const pending = makeState({
+      players: [makePlayer([card("blue", "blue", "number", 2)]), makePlayer([], "bot")],
+      tresPending: true,
+    });
+    const next = callTres(pending);
+    expect(next.tresPending).toBe(false);
+    expect(next.tresCalled).toContain(0);
+  });
+
+  it("rejects a call without a pending warning", () => {
+    expect(() => callTres(makeState())).toThrow();
+  });
+
+  it("draws two penalty cards when the call expires", () => {
+    const pending = makeState({
+      players: [makePlayer([card("blue", "blue", "number", 2)]), makePlayer([], "bot")],
+      drawPile: [card("a", "red", "number", 1), card("b", "green", "number", 2)],
+      tresPending: true,
+    });
+    const next = applyTresPenalty(pending, seeded(5));
+    expect(next.players[0].hand).toHaveLength(3);
+    expect(next.tresPending).toBe(false);
+    expect(next.tresCalled).not.toContain(0);
+  });
+
+  it("draws only the cards that are available for the penalty", () => {
+    const pending = makeState({
+      players: [makePlayer([card("blue", "blue", "number", 2)]), makePlayer([], "bot")],
+      drawPile: [card("a", "red", "number", 1)],
+      tresPending: true,
+    });
+    expect(applyTresPenalty(pending).players[0].hand).toHaveLength(2);
+  });
+
+  it("does nothing when no call is pending", () => {
+    const state = makeState({
+      players: [makePlayer([card("blue", "blue", "number", 2)]), makePlayer([], "bot")],
+    });
+    expect(applyTresPenalty(state).players[0].hand).toHaveLength(1);
+  });
+
+  it("drops the call when the hand grows before the next turn", () => {
+    const state = makeState({
+      players: [makePlayer([card("blue", "blue", "number", 2)]), makePlayer([], "bot")],
+      drawPile: [card("a", "red", "number", 1), card("b", "green", "number", 2)],
+      pendingPenalty: 2,
+      tresPending: true,
+      tresCalled: [0],
+    });
+    const next = takePenalty(state, seeded(6));
+    expect(next.players[0].hand).toHaveLength(3);
+    expect(next.tresPending).toBe(false);
+    expect(next.tresCalled).not.toContain(0);
   });
 });

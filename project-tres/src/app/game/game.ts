@@ -37,6 +37,10 @@ export interface GameState {
   pendingPenalty: number;
   /** Set right after drawing a fitting card: only this card may be played. */
   drawnCardId: string | null;
+  /** The human played down to one card and has not called "Tres!" yet. */
+  tresPending: boolean;
+  /** Player indexes with one card left who already called "Tres!". */
+  tresCalled: number[];
   status: GameStatus;
   winnerIndex: number | null;
 }
@@ -48,6 +52,7 @@ export interface CreateGameOptions {
 
 export const MIN_BOTS = 1;
 export const MAX_BOTS = 3;
+export const TRES_PENALTY = 2;
 
 export function createGame({ botCount, random = Math.random }: CreateGameOptions): GameState {
   if (!Number.isInteger(botCount) || botCount < MIN_BOTS || botCount > MAX_BOTS) {
@@ -98,6 +103,8 @@ export function createGame({ botCount, random = Math.random }: CreateGameOptions
     direction: 1,
     pendingPenalty: 0,
     drawnCardId: null,
+    tresPending: false,
+    tresCalled: [],
     status: "playing",
     winnerIndex: null,
   };
@@ -157,7 +164,8 @@ export function canDraw(state: GameState): boolean {
 export function playCard(state: GameState, cardId: string, chosenColor?: CardColor): GameState {
   assertPlaying(state);
   const next = cloneState(state);
-  const player = next.players[next.currentPlayerIndex];
+  const playerIndex = next.currentPlayerIndex;
+  const player = next.players[playerIndex];
   const cardIndex = player.hand.findIndex((card) => card.id === cardId);
   if (cardIndex === -1) throw new Error(`Card ${cardId} is not in the current hand`);
   const card = player.hand[cardIndex];
@@ -169,10 +177,19 @@ export function playCard(state: GameState, cardId: string, chosenColor?: CardCol
   next.discardPile.push(card);
   next.drawnCardId = null;
 
+  if (player.hand.length === 1) {
+    if (playerIndex === 0) next.tresPending = true;
+    else if (!next.tresCalled.includes(playerIndex)) next.tresCalled.push(playerIndex);
+  } else {
+    clearTresFor(next, playerIndex);
+  }
+
   if (player.hand.length === 0) {
     next.status = "finished";
-    next.winnerIndex = next.currentPlayerIndex;
+    next.winnerIndex = playerIndex;
     next.pendingPenalty = 0;
+    next.tresPending = false;
+    clearTresFor(next, playerIndex);
     return next;
   }
 
@@ -229,6 +246,7 @@ export function drawCard(state: GameState, random: Random = Math.random): GameSt
   }
 
   next.players[next.currentPlayerIndex].hand.push(card);
+  syncTres(next);
   if (isCardPlayable(card, playContext(next))) {
     next.drawnCardId = card.id;
   } else {
@@ -252,7 +270,36 @@ export function takePenalty(state: GameState, random: Random = Math.random): Gam
   }
 
   next.pendingPenalty = 0;
+  syncTres(next);
   advance(next, 1);
+  return next;
+}
+
+/** The human confirms the call after playing their second-to-last card. */
+export function callTres(state: GameState): GameState {
+  if (!state.tresPending) throw new Error("There is no tres call pending");
+
+  const next = cloneState(state);
+  next.tresPending = false;
+  if (next.players[0].hand.length === 1 && !next.tresCalled.includes(0)) {
+    next.tresCalled.push(0);
+  }
+  return next;
+}
+
+/** The window passed without a call: the human draws two penalty cards. */
+export function applyTresPenalty(state: GameState, random: Random = Math.random): GameState {
+  if (!state.tresPending) return state;
+
+  const next = cloneState(state);
+  for (let index = 0; index < TRES_PENALTY; index++) {
+    const card = drawOne(next, random);
+    if (!card) break;
+    next.players[0].hand.push(card);
+  }
+
+  next.tresPending = false;
+  syncTres(next);
   return next;
 }
 
@@ -288,7 +335,19 @@ function cloneState(state: GameState): GameState {
     players: state.players.map((player) => ({ ...player, hand: [...player.hand] })),
     drawPile: [...state.drawPile],
     discardPile: [...state.discardPile],
+    tresCalled: [...state.tresCalled],
   };
+}
+
+/** A player with anything other than one card cannot be under a tres call. */
+function syncTres(state: GameState): void {
+  state.tresCalled = state.tresCalled.filter((index) => state.players[index]?.hand.length === 1);
+  if (state.players[0].hand.length !== 1) state.tresPending = false;
+}
+
+function clearTresFor(state: GameState, playerIndex: number): void {
+  state.tresCalled = state.tresCalled.filter((index) => index !== playerIndex);
+  if (playerIndex === 0) state.tresPending = false;
 }
 
 function assertPlaying(state: GameState): void {
