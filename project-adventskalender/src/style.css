@@ -1,0 +1,244 @@
+/* Festlich-warm palette: red accent, green secondary, gold highlight, cream background. */
+:root {
+  --cream: #fff7ea;
+  --ink: #2b1d14;
+  --red: #9c1f18;
+  --red-soft: #b3261e;
+  --green: #1f6b45;
+  --gold: #d4a017;
+  --gold-soft: #f2d27a;
+  --grey: #d9d3c7;
+  --grey-ink: #5c5247;
+  --radius: 10px;
+  --space: 8px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--cream);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+.site-header {
+  padding: calc(var(--space) * 3) calc(var(--space) * 2) var(--space);
+  text-align: center;
+}
+
+.site-header h1 {
+  margin: 0;
+  font-size: 2rem;
+  color: var(--red);
+}
+
+.progress {
+  margin: var(--space) 0 0;
+  color: var(--grey-ink);
+}
+
+main {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0 calc(var(--space) * 2) calc(var(--space) * 4);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-auto-rows: 72px;
+  grid-auto-flow: dense;
+  gap: var(--space);
+}
+
+.door {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.door--xl {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.door--wide {
+  grid-column: span 2;
+}
+
+.door--tall {
+  grid-row: span 2;
+}
+
+.door__number {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.door__state {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.door--open {
+  background: var(--red-soft);
+  color: #fff;
+  border-color: var(--gold);
+}
+
+.door--open:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(43, 29, 20, 0.25);
+}
+
+.door--solved {
+  background: var(--green);
+  color: #fff;
+  border-color: var(--gold-soft);
+}
+
+.door--locked {
+  background: var(--grey);
+  color: var(--grey-ink);
+  cursor: not-allowed;
+}
+
+.door:focus-visible,
+.option:focus-visible,
+.task__close:focus-visible,
+.reset:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.reset {
+  display: block;
+  margin: calc(var(--space) * 3) auto 0;
+  padding: var(--space) calc(var(--space) * 2);
+  border: 2px solid var(--red);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--red);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.reset:hover {
+  background: var(--gold-soft);
+}
+
+.task {
+  width: min(480px, calc(100vw - 32px));
+  border: 3px solid var(--gold);
+  border-radius: var(--radius);
+  padding: calc(var(--space) * 3);
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.task::backdrop {
+  background: rgba(43, 29, 20, 0.55);
+}
+
+.task h2 {
+  margin: 0 0 var(--space);
+  color: var(--red);
+}
+
+.task__question {
+  font-size: 1.1rem;
+  margin: 0 0 calc(var(--space) * 2);
+}
+
+.task__options {
+  display: grid;
+  gap: var(--space);
+}
+
+.option {
+  padding: var(--space) calc(var(--space) * 2);
+  border: 2px solid var(--green);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.option:hover:not(:disabled) {
+  background: var(--gold-soft);
+}
+
+.option:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.task__feedback {
+  min-height: 1.5em;
+  margin: calc(var(--space) * 2) 0 0;
+  font-weight: 600;
+  color: var(--green);
+}
+
+.reward {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space);
+  margin-top: calc(var(--space) * 2);
+  text-align: center;
+}
+
+.reward p {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.task__close {
+  display: block;
+  margin: calc(var(--space) * 2) auto 0;
+  padding: var(--space) calc(var(--space) * 3);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--red-soft);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 64px;
+  }
+
+  .door--xl {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .door,
+  .option,
+  .reset {
+    transition: none;
+  }
+}

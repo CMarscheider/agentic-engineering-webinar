@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Adventskalender-Quiz</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header class="site-header">
+      <h1>Adventskalender-Quiz</h1>
+      <p id="progress" class="progress" aria-live="polite"></p>
+    </header>
+
+    <main>
+      <div id="grid" class="grid" aria-label="Türchen"></div>
+      <button id="reset" type="button" class="reset">Fortschritt zurücksetzen</button>
+    </main>
+
+    <dialog id="task" class="task" aria-labelledby="task-title">
+      <h2 id="task-title"></h2>
+      <p id="task-question" class="task__question"></p>
+      <div id="task-options" class="task__options"></div>
+      <p id="task-feedback" class="task__feedback" aria-live="polite"></p>
+      <div id="task-reward" class="task__reward" hidden></div>
+      <button id="task-close" type="button" class="task__close">Schließen</button>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
