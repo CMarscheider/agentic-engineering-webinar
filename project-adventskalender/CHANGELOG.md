@@ -41,3 +41,7 @@
 - Ausgeschaltet sind alle Türchen unabhängig vom Datum der Reihe nach spielbar; die Reihenfolge bleibt bestehen
 - Einstellung wird gespeichert und zwischen offenen Tabs abgeglichen
 - Entscheidung in ADR 0003 dokumentiert
+
+## 2026-12-12 (Finale)
+
+- Das Finale füllt jetzt den gesamten Bildschirm; Schnee und Kugeln laufen über die ganze Fläche, der Inhalt ist zentriert
