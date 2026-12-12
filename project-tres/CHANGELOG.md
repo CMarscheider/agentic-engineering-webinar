@@ -33,3 +33,7 @@
 - Eigene „Tres!"-Fenster pro Mensch, auch bei mehreren Spieler:innen mit einer Karte
 - Veröffentlichung über GitHub Actions auf GitHub Pages; Supabase-Zugangswerte kommen aus Repository-Variablen
 
+
+## 2026-12-12 (Favicon)
+
+- Neues Favicon mit drei Karten im Neon-Stil
