@@ -1,59 +1,57 @@
-# Tres
+# tres – Kartenfarben-Duell
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.7.
+Ein schnelles Shedding-Kartenspiel im Browser: Du spielst gegen 1–3 Bots und musst als Erste:r alle Handkarten loswerden. Karten passen über Farbe, Zahl oder Symbol; Sonderkarten drehen die Runde, überspringen Gegner oder zwingen zum Nachziehen.
 
-## Development server
-
-To start a local development server, run:
+## Starten
 
 ```bash
-ng serve
+cd project-tres
+npm install
+npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Danach im Browser öffnen: <http://localhost:4200>
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+### Tests und Produktions-Build
 
 ```bash
-ng generate component component-name
+npm test -- --watch=false
+npm run build
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Spielen
 
-```bash
-ng generate --help
+- Auf dem Startbildschirm 1, 2 oder 3 Bots wählen und „Spiel starten" drücken.
+- Eine Karte anklicken, die zur oberen Ablagekarte passt (Farbe, Zahl oder Symbol) oder eine Wild-Karte. Bei Wild wählst du die neue Farbe.
+- „Karte ziehen" ist nur aktiv, wenn keine Karte passt. Passt die gezogene Karte, kannst du sie sofort legen oder den Zug beenden.
+- Bei einer offenen Strafe (+2/+4) kannst du mit einer gleich hohen oder höheren Draw-Karte stapeln oder die Strafe aufnehmen — andere Karten sind dann gesperrt.
+- „Regeln" öffnet jederzeit eine Kurzreferenz. Das Spiel läuft weiter, während das Fenster offen ist.
+- Wer zuerst keine Karten mehr hat, gewinnt. Danach: „Neue Runde" mit derselben Bot-Anzahl oder zurück zum Startbildschirm.
+
+Farben sind nie das einzige Merkmal: Jede Farbe hat zusätzlich ein eigenes Symbol (Rot ●, Gelb ★, Grün ▲, Blau ■), Wild-Karten tragen ein W.
+
+## Aufbau
+
+```
+project-tres/
+├── src/app/
+│   ├── game/               # reine Spiellogik ohne DOM/Angular
+│   │   ├── cards.ts        # Kartentypen, Deck, Mischen
+│   │   ├── game.ts         # Zustand, Züge, Sonderkarten, Rundenende
+│   │   └── bot.ts          # Bot-Sicht und einfache Zugwahl
+│   ├── game-table/         # Spieltisch, Hand, Dialoge, Ergebnis
+│   ├── playing-card/       # Darstellung einer Karte
+│   ├── start-screen/       # Bot-Auswahl und Spielstart
+│   └── app.ts              # Bildschirmwechsel und Bot-Züge
+├── specs/                  # gehärtete Specs (Grill-Runden)
+├── docs/adr/               # Architektur-Entscheidungen
+└── CHANGELOG.md
 ```
 
-## Building
+Die Spiellogik ist unveränderlich (State rein → neuer State raus) und wird mit Vitest getestet. Die Angular-Komponenten enthalten keine Regel-Logik.
 
-To build the project run:
+## Stand
 
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- **Epic 1 fertig:** Spielkern, alle Sonderkarten inkl. Stapeln, Ziehen/Nachmischen, Rundenende, Startbildschirm, Regel-Overlay und ein einfacher Bot.
+- **Epic 2 folgt:** verfeinerte Bot-Heuristik, „Tres!"-Ruf mit Strafkarten, Accessibility- und Design-Feinschliff.
+- **Epic 3 optional:** eigenes Feature (Ausgangsidee Multiplayer) über `/plan-custom-epic`.
