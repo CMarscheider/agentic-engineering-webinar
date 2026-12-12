@@ -20,3 +20,7 @@ Optionen:
 - Positiv: Der Reload behält die Reihenfolge, der Fortschritt bleibt dauerhaft erhalten, und die Logik lässt sich ohne Browser testen (`KeyValueStorage`-Interface).
 - Negativ: Ein neuer Tab zeigt eine neue Reihenfolge. Wer den Kalender in mehreren Tabs öffnet, sieht unterschiedliche Anordnungen.
 - Die Trennung macht einen späteren Wechsel auf ein Backend (Epic 3, aktuell vertagt) einfacher: Nur der Fortschritt müsste ausgelagert werden.
+
+## Aktualisierung (Epic 2)
+
+Die Fortschritts-Daten liegen jetzt unter `adventskalender.progress` als Objekt mit `version`, `solved` und `finaleSeen`. Der alte Schlüssel `adventskalender.solved` aus Epic 1 wird beim Laden entfernt, ohne Migration. Die Trennung von Session-Reihenfolge und Fortschritt bleibt bestehen.

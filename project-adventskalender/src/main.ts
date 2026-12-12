@@ -88,8 +88,11 @@ let activeDay: number | null = null;
 let pendingFinale = false;
 let timer: number | null = null;
 
+let renderedMaxDay = -1;
+
 function renderGrid(): void {
   const maxDay = availableUpTo(new Date());
+  renderedMaxDay = maxDay;
   grid.replaceChildren(
     ...order.map((day) => {
       const state = doorState(day, progress.solved, maxDay);
@@ -300,6 +303,12 @@ function startSpeedclick(door: SpeedclickDoor, limitSeconds: number | null): voi
 
 function completeTask(door: Door): void {
   stopTimer();
+  // The door may have been locked or solved in another tab while this dialog was open.
+  if (doorState(door.day, progress.solved, availableUpTo(new Date())) !== "open") {
+    showFeedback("Dieses Türchen ist nicht mehr offen. Bitte schließe das Fenster.");
+    taskBody.replaceChildren();
+    return;
+  }
   progress.solved.add(door.day);
   saveProgress(persistent, progress);
 
@@ -387,3 +396,8 @@ window.addEventListener("storage", (event) => {
 
 buildFinaleLayers();
 renderGrid();
+
+// A tab left open across midnight must unlock the new day without a reload.
+window.setInterval(() => {
+  if (availableUpTo(new Date()) !== renderedMaxDay) renderGrid();
+}, 60_000);
