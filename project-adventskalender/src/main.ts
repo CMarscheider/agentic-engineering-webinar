@@ -27,16 +27,6 @@ import { rewardSvg } from "./game/rewards";
 const doors = doorsData as Door[];
 const doorByDay = new Map(doors.map((door) => [door.day, door]));
 
-/** Larger tiles make the grid irregular. Door 24 is always the biggest. */
-const SIZE_CLASS: Record<number, string> = {
-  24: "door--xl",
-  6: "door--wide",
-  12: "door--wide",
-  18: "door--wide",
-  9: "door--tall",
-  15: "door--tall",
-};
-
 const STATE_LABEL: Record<DoorState, string> = {
   locked: "gesperrt",
   open: "offen",
@@ -98,7 +88,7 @@ function renderGrid(): void {
       const state = doorState(day, progress.solved, maxDay);
       const button = document.createElement("button");
       button.type = "button";
-      button.className = ["door", `door--${state}`, SIZE_CLASS[day] ?? ""].filter(Boolean).join(" ");
+      button.className = `door door--${state}`;
       button.dataset.day = String(day);
       button.disabled = state === "locked";
       button.setAttribute("aria-label", `Türchen ${day}, ${STATE_LABEL[state]}`);
