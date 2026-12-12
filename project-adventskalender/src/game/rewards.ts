@@ -18,10 +18,10 @@ const ICONS: Record<string, string> = {
   snowflake:
     '<g stroke="#2b5d8a" stroke-width="4" stroke-linecap="round"><path d="M32 6v52M8 32h48M15 15l34 34M49 15L15 49"/></g>',
   mistletoe:
-    '<path d="M10 40c12-14 32-14 44 0" stroke="#1f6b45" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="20" cy="34" r="5" fill="#fff7ea"/><circle cx="32" cy="30" r="5" fill="#fff7ea"/><circle cx="44" cy="34" r="5" fill="#fff7ea"/>',
+    '<path d="M10 40c12-14 32-14 44 0" stroke="#1f6b45" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="20" cy="34" r="5.5" fill="#f2d27a" stroke="#2b1d14" stroke-width="1.5"/><circle cx="32" cy="30" r="5.5" fill="#f2d27a" stroke="#2b1d14" stroke-width="1.5"/><circle cx="44" cy="34" r="5.5" fill="#f2d27a" stroke="#2b1d14" stroke-width="1.5"/>',
 };
 
 export function rewardSvg(name: string): string {
-  const body = ICONS[name] ?? ICONS.star;
+  const body = Object.prototype.hasOwnProperty.call(ICONS, name) ? ICONS[name] : ICONS.star;
   return `<svg viewBox="0 0 64 64" width="96" height="96" aria-hidden="true" focusable="false">${body}</svg>`;
 }

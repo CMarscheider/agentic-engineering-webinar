@@ -3,7 +3,7 @@ import {
   DOOR_COUNT,
   ORDER_KEY,
   SOLVED_KEY,
-  type KeyValueStorage,
+  createMemoryStorage,
   doorState,
   isUnlocked,
   isValidOrder,
@@ -13,19 +13,6 @@ import {
   saveSolved,
   shuffleDays,
 } from "./logic";
-
-class MemoryStorage implements KeyValueStorage {
-  private data = new Map<string, string>();
-  getItem(key: string): string | null {
-    return this.data.get(key) ?? null;
-  }
-  setItem(key: string, value: string): void {
-    this.data.set(key, value);
-  }
-  removeItem(key: string): void {
-    this.data.delete(key);
-  }
-}
 
 const allDays = Array.from({ length: DOOR_COUNT }, (_, i) => i + 1);
 
@@ -72,14 +59,14 @@ describe("shuffleDays", () => {
 
 describe("session order", () => {
   it("creates and stores an order once", () => {
-    const storage = new MemoryStorage();
+    const storage = createMemoryStorage();
     const first = loadOrCreateOrder(storage, () => 0.3);
     expect(isValidOrder(first)).toBe(true);
     expect(loadOrCreateOrder(storage, () => 0.9)).toEqual(first);
   });
 
   it("replaces a corrupt stored order", () => {
-    const storage = new MemoryStorage();
+    const storage = createMemoryStorage();
     storage.setItem(ORDER_KEY, "{not json");
     const order = loadOrCreateOrder(storage, () => 0.3);
     expect(isValidOrder(order)).toBe(true);
@@ -93,14 +80,14 @@ describe("session order", () => {
 
 describe("progress persistence", () => {
   it("round-trips solved doors", () => {
-    const storage = new MemoryStorage();
+    const storage = createMemoryStorage();
     saveSolved(storage, new Set([3, 1, 2]));
     expect(storage.getItem(SOLVED_KEY)).toBe("[1,2,3]");
     expect([...loadSolved(storage)].sort((a, b) => a - b)).toEqual([1, 2, 3]);
   });
 
   it("ignores corrupt or out-of-range values", () => {
-    const storage = new MemoryStorage();
+    const storage = createMemoryStorage();
     storage.setItem(SOLVED_KEY, "[0, 25, 4, \"x\"]");
     expect([...loadSolved(storage)]).toEqual([4]);
     storage.setItem(SOLVED_KEY, "nope");
@@ -108,7 +95,7 @@ describe("progress persistence", () => {
   });
 
   it("reset clears all solved doors", () => {
-    const storage = new MemoryStorage();
+    const storage = createMemoryStorage();
     saveSolved(storage, new Set([1, 2]));
     resetProgress(storage);
     expect(loadSolved(storage).size).toBe(0);

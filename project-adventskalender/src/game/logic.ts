@@ -21,6 +21,20 @@ export interface KeyValueStorage {
   removeItem(key: string): void;
 }
 
+/** In-memory fallback used when the browser blocks localStorage or sessionStorage. */
+export function createMemoryStorage(): KeyValueStorage {
+  const data = new Map<string, string>();
+  return {
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => {
+      data.set(key, value);
+    },
+    removeItem: (key) => {
+      data.delete(key);
+    },
+  };
+}
+
 /** Door N can be played once door N-1 is solved. Door 1 is always playable. */
 export function isUnlocked(day: number, solved: ReadonlySet<number>): boolean {
   return day === 1 || solved.has(day - 1);

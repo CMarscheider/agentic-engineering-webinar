@@ -2,8 +2,11 @@ import "./style.css";
 import doorsData from "./data/doors.json";
 import {
   DOOR_COUNT,
+  SOLVED_KEY,
   type Door,
   type DoorState,
+  type KeyValueStorage,
+  createMemoryStorage,
   doorState,
   loadOrCreateOrder,
   loadSolved,
@@ -31,8 +34,24 @@ const STATE_LABEL: Record<DoorState, string> = {
   solved: "gelöst",
 };
 
-const solved = loadSolved(localStorage);
-const order = loadOrCreateOrder(sessionStorage);
+/** Falls back to memory when the browser blocks site storage, so the game still renders. */
+function usableStorage(get: () => Storage): KeyValueStorage {
+  try {
+    const storage = get();
+    const probe = "adventskalender.probe";
+    storage.setItem(probe, "1");
+    storage.removeItem(probe);
+    return storage;
+  } catch {
+    return createMemoryStorage();
+  }
+}
+
+const persistent = usableStorage(() => localStorage);
+const session = usableStorage(() => sessionStorage);
+
+const solved = loadSolved(persistent);
+const order = loadOrCreateOrder(session);
 
 const grid = requireElement<HTMLElement>("grid");
 const progress = requireElement<HTMLElement>("progress");
@@ -92,7 +111,6 @@ function openTask(day: number): void {
   taskFeedback.textContent = "";
   taskReward.hidden = true;
   taskReward.replaceChildren();
-  taskClose.hidden = true;
 
   taskOptions.replaceChildren(
     ...door.options.map((option, index) => {
@@ -119,7 +137,7 @@ function answer(index: number): void {
   }
 
   solved.add(activeDay);
-  saveSolved(localStorage, solved);
+  saveSolved(persistent, solved);
 
   taskFeedback.textContent = "Richtig! Das Türchen ist gelöst.";
   for (const option of taskOptions.querySelectorAll<HTMLButtonElement>("button")) {
@@ -136,21 +154,33 @@ function answer(index: number): void {
   reward.append(icon, text);
   taskReward.replaceChildren(reward);
   taskReward.hidden = false;
-  taskClose.hidden = false;
   taskClose.focus();
 }
 
 dialog.addEventListener("close", () => {
+  const day = activeDay;
   activeDay = null;
   renderGrid();
+  // Re-rendering replaces the buttons, so move focus back to the door that was opened.
+  if (day !== null) {
+    grid.querySelector<HTMLButtonElement>(`[data-day="${day}"]`)?.focus();
+  }
 });
 
 taskClose.addEventListener("click", () => dialog.close());
 
 resetButton.addEventListener("click", () => {
   if (!window.confirm("Fortschritt wirklich zurücksetzen?")) return;
-  resetProgress(localStorage);
+  resetProgress(persistent);
   solved.clear();
+  renderGrid();
+});
+
+// Keep several open tabs in sync: another tab may have solved or reset doors.
+window.addEventListener("storage", (event) => {
+  if (event.key !== null && event.key !== SOLVED_KEY) return;
+  solved.clear();
+  for (const day of loadSolved(persistent)) solved.add(day);
   renderGrid();
 });
 
