@@ -1,6 +1,7 @@
 import "./style.css";
 import doorsData from "./data/doors.json";
 import {
+  DATE_LOCK_KEY,
   DOOR_COUNT,
   FINALE_DAY,
   PROGRESS_KEY,
@@ -14,9 +15,11 @@ import {
   availableUpTo,
   createMemoryStorage,
   doorState,
+  loadDateLock,
   loadOrCreateOrder,
   loadProgress,
   resetProgress,
+  saveDateLock,
   saveProgress,
   shuffleDays,
 } from "./game/logic";
@@ -56,10 +59,12 @@ const persistent = usableStorage(() => localStorage);
 const session = usableStorage(() => sessionStorage);
 
 let progress: Progress = loadProgress(persistent);
+let dateLockEnabled = loadDateLock(persistent);
 const order = loadOrCreateOrder(session);
 
 const grid = requireElement<HTMLElement>("grid");
 const progressLabel = requireElement<HTMLElement>("progress");
+const dateLockInput = requireElement<HTMLInputElement>("date-lock");
 const finaleOpenButton = requireElement<HTMLButtonElement>("finale-open");
 const resetButton = requireElement<HTMLButtonElement>("reset");
 const dialog = requireElement<HTMLDialogElement>("task");
@@ -80,8 +85,13 @@ let timer: number | null = null;
 
 let renderedMaxDay = -1;
 
+/** Highest door available today, or all doors when the date rule is switched off. */
+function currentMaxDay(): number {
+  return availableUpTo(new Date(), dateLockEnabled);
+}
+
 function renderGrid(): void {
-  const maxDay = availableUpTo(new Date());
+  const maxDay = currentMaxDay();
   renderedMaxDay = maxDay;
   grid.replaceChildren(
     ...order.map((day) => {
@@ -133,7 +143,7 @@ function stopTimer(): void {
 
 function openTask(day: number): void {
   const door = doorByDay.get(day);
-  if (!door || doorState(day, progress.solved, availableUpTo(new Date())) !== "open") return;
+  if (!door || doorState(day, progress.solved, currentMaxDay()) !== "open") return;
 
   activeDay = day;
   taskTitle.textContent = `Türchen ${day}`;
@@ -294,7 +304,7 @@ function startSpeedclick(door: SpeedclickDoor, limitSeconds: number | null): voi
 function completeTask(door: Door): void {
   stopTimer();
   // The door may have been locked or solved in another tab while this dialog was open.
-  if (doorState(door.day, progress.solved, availableUpTo(new Date())) !== "open") {
+  if (doorState(door.day, progress.solved, currentMaxDay()) !== "open") {
     showFeedback("Dieses Türchen ist nicht mehr offen. Bitte schließe das Fenster.");
     taskBody.replaceChildren();
     return;
@@ -377,17 +387,26 @@ resetButton.addEventListener("click", () => {
   renderGrid();
 });
 
-// Keep several open tabs in sync: another tab may have solved or reset doors.
-window.addEventListener("storage", (event) => {
-  if (event.key !== null && event.key !== PROGRESS_KEY) return;
-  progress = loadProgress(persistent);
+dateLockInput.addEventListener("change", () => {
+  dateLockEnabled = dateLockInput.checked;
+  saveDateLock(persistent, dateLockEnabled);
   renderGrid();
 });
 
+// Keep several open tabs in sync: another tab may have solved or reset doors.
+window.addEventListener("storage", (event) => {
+  if (event.key !== null && event.key !== PROGRESS_KEY && event.key !== DATE_LOCK_KEY) return;
+  progress = loadProgress(persistent);
+  dateLockEnabled = loadDateLock(persistent);
+  dateLockInput.checked = dateLockEnabled;
+  renderGrid();
+});
+
+dateLockInput.checked = dateLockEnabled;
 buildFinaleLayers();
 renderGrid();
 
 // A tab left open across midnight must unlock the new day without a reload.
 window.setInterval(() => {
-  if (availableUpTo(new Date()) !== renderedMaxDay) renderGrid();
+  if (currentMaxDay() !== renderedMaxDay) renderGrid();
 }, 60_000);

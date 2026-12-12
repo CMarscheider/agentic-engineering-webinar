@@ -41,6 +41,28 @@ body {
   color: var(--grey-ink);
 }
 
+.date-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space);
+  margin-top: var(--space);
+  color: var(--grey-ink);
+  cursor: pointer;
+}
+
+.date-lock input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--red);
+  cursor: pointer;
+}
+
+.date-lock input:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
 main {
   max-width: 880px;
   margin: 0 auto;

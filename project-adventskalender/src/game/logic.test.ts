@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  DATE_LOCK_KEY,
   DOOR_COUNT,
   ORDER_KEY,
   PROGRESS_KEY,
@@ -8,9 +9,11 @@ import {
   doorState,
   isUnlocked,
   isValidOrder,
+  loadDateLock,
   loadOrCreateOrder,
   loadProgress,
   resetProgress,
+  saveDateLock,
   saveProgress,
   shuffleDays,
 } from "./logic";
@@ -73,6 +76,38 @@ describe("date rule", () => {
     const solved = new Set<number>([1]);
     expect(doorState(2, solved, 12)).toBe("open");
     expect(doorState(3, solved, 12)).toBe("locked");
+  });
+
+  it("opens all doors regardless of date when the date rule is off", () => {
+    expect(availableUpTo(at(10, 30), false)).toBe(DOOR_COUNT);
+    expect(availableUpTo(at(0, 1), false)).toBe(DOOR_COUNT);
+    expect(availableUpTo(at(11, 1), false)).toBe(DOOR_COUNT);
+  });
+
+  it("still unlocks doors sequentially when the date rule is off", () => {
+    const solved = new Set<number>([1]);
+    expect(doorState(2, solved, DOOR_COUNT)).toBe("open");
+    expect(doorState(3, solved, DOOR_COUNT)).toBe("locked");
+  });
+});
+
+describe("date rule setting", () => {
+  it("defaults to on when nothing is stored", () => {
+    expect(loadDateLock(createMemoryStorage())).toBe(true);
+  });
+
+  it("round-trips the off and on states", () => {
+    const storage = createMemoryStorage();
+    saveDateLock(storage, false);
+    expect(loadDateLock(storage)).toBe(false);
+    saveDateLock(storage, true);
+    expect(loadDateLock(storage)).toBe(true);
+  });
+
+  it("falls back to on for unknown stored values", () => {
+    const storage = createMemoryStorage();
+    storage.setItem(DATE_LOCK_KEY, "maybe");
+    expect(loadDateLock(storage)).toBe(true);
   });
 });
 
