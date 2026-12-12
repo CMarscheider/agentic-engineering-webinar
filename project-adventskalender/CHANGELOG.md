@@ -22,3 +22,8 @@
 - Türchen 18: Geschicklichkeitsaufgabe mit 20 Sekunden oder ohne Zeitlimit
 - Finale nach Türchen 24 mit Schnee und Christbaumkugeln, danach jederzeit über „Finale ansehen“
 - Fortschritt wird versioniert gespeichert; der Stand aus Epic 1 wird zurückgesetzt
+
+## 2026-12-12 (Design)
+
+- Kalender ist jetzt ein gleichmäßiges Raster aus 24 gleich großen, eckigen Kacheln
+- Keine Türchen mehr, die größer sind oder beim Überfahren herausspringen
