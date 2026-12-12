@@ -120,6 +120,7 @@ export class RoomService {
   private timer: ReturnType<typeof setInterval> | null = null;
   private commitInFlight = false;
   private commitDirty = false;
+  private moveQueue: Promise<void> = Promise.resolve();
   private claiming = false;
   private lastHeartbeatAt = 0;
   private lastPresenceAt = 0;
@@ -382,7 +383,7 @@ export class RoomService {
       })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'moves' }, (payload) => {
         const row = payload.new as MoveRow;
-        if (row?.room_id === roomId) void this.handleMove(row);
+        if (row?.room_id === roomId) this.enqueueMove(row);
       })
       .subscribe();
   }
@@ -618,6 +619,10 @@ export class RoomService {
     setTimeout(() => void this.flushCommit(), 0);
   }
 
+  private enqueueMove(row: MoveRow): void {
+    this.moveQueue = this.moveQueue.then(() => this.handleMove(row)).catch(() => undefined);
+  }
+
   private async handleMove(row: MoveRow): Promise<void> {
     const room = this.room();
     if (!room || !this.isHost() || row.room_id !== room.id) return;
@@ -662,8 +667,9 @@ export class RoomService {
       .eq('room_id', room.id)
       .order('id');
     for (const move of (data ?? []) as MoveRow[]) {
-      await this.handleMove(move);
+      this.enqueueMove(move);
     }
+    await this.moveQueue;
   }
 
   private async deleteMove(id: number): Promise<void> {

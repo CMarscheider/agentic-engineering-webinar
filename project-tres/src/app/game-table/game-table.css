@@ -386,6 +386,12 @@
   font-size: 1.8rem;
 }
 
+.result__note {
+  margin: 0 0 18px;
+  color: var(--paper-dim);
+  line-height: 1.5;
+}
+
 .result__primary {
   display: block;
   width: 100%;
